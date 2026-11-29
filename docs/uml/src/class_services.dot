@@ -1,0 +1,25 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.7; bgcolor=white; splines=true;
+  node [shape=none, margin=0, fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#222222", labeldistance=1.6, labelangle=-25];
+  TaskService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>TaskService</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+createTask(data): Task<br align="left"/>+publish(taskId): void<br align="left"/>+approve(taskId): void<br align="left"/>+returnForRevision(taskId, comment): void<br align="left"/></td></tr></table>>];
+  DisputeService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>DisputeService</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+open(taskId, reason): Dispute<br align="left"/>+resolve(disputeId, decision): void<br align="left"/></td></tr></table>>];
+  PaymentService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>PaymentService</b></td></tr><hr/><tr><td align="left" balign="left">-gateway: PaymentGateway<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+reserve(taskId): Payment<br align="left"/>+payout(taskId, key): Payment<br align="left"/>+refund(taskId): Payment<br align="left"/></td></tr></table>>];
+  NotificationService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>NotificationService</b></td></tr><hr/><tr><td align="left" balign="left">-sender: EmailSender<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+notify(user, type): void<br align="left"/></td></tr></table>>];
+  PaymentGateway [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#F3E5F5"><tr><td><font point-size="12">«interface»</font><br/><b>PaymentGateway</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+createPayment(amount, key): PaymentResult<br align="left"/>+transfer(paymentId, key): PaymentResult<br align="left"/>+refund(paymentId, key): PaymentResult<br align="left"/></td></tr></table>>];
+  TestPaymentGateway [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>TestPaymentGateway</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+createPayment(amount, key): PaymentResult<br align="left"/>+transfer(paymentId, key): PaymentResult<br align="left"/>+refund(paymentId, key): PaymentResult<br align="left"/></td></tr></table>>];
+  EmailSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#F3E5F5"><tr><td><font point-size="12">«interface»</font><br/><b>EmailSender</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+send(to, subject, body): void<br align="left"/></td></tr></table>>];
+  SmtpEmailSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>SmtpEmailSender</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+send(to, subject, body): void<br align="left"/></td></tr></table>>];
+  TaskRepository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#F3E5F5"><tr><td><font point-size="12">«interface»</font><br/><b>TaskRepository</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+findById(id): Task<br align="left"/>+save(task): void<br align="left"/></td></tr></table>>];
+  PgTaskRepository [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>PgTaskRepository</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+findById(id): Task<br align="left"/>+save(task): void<br align="left"/></td></tr></table>>];
+  TaskService -> PaymentService [style=dashed, arrowhead=vee, label="«use»"];
+  TaskService -> NotificationService [style=dashed, arrowhead=vee, label="«use»"];
+  TaskService -> TaskRepository [arrowhead=vee, taillabel="", headlabel="", label=""];
+  DisputeService -> PaymentService [style=dashed, arrowhead=vee, label="«use»"];
+  DisputeService -> NotificationService [style=dashed, arrowhead=vee, label="«use»"];
+  PaymentService -> PaymentGateway [arrowhead=vee, taillabel="", headlabel="", label=""];
+  NotificationService -> EmailSender [arrowhead=vee, taillabel="", headlabel="", label=""];
+  PaymentGateway -> TestPaymentGateway [dir=back, arrowtail=empty, arrowhead=none, style=dashed];
+  EmailSender -> SmtpEmailSender [dir=back, arrowtail=empty, arrowhead=none, style=dashed];
+  TaskRepository -> PgTaskRepository [dir=back, arrowtail=empty, arrowhead=none, style=dashed];
+}

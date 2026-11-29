@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.7; bgcolor=white; splines=true;
+  node [shape=none, margin=0, fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#222222", labeldistance=1.6, labelangle=-25];
+  Task [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Task</b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-budget: Money<br align="left"/>-status: TaskStatus<br align="left"/></td></tr><hr/><tr><td> </td></tr></table>>];
+  Payment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Payment</b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-amount: Money<br align="left"/>-status: PaymentStatus<br align="left"/>-idempotencyKey: String<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+reserve(): void<br align="left"/>+payout(): void<br align="left"/>+refund(): void<br align="left"/></td></tr></table>>];
+  PaymentStatus [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#FFF8E1"><tr><td><font point-size="12">«enumeration»</font><br/><b>PaymentStatus</b></td></tr><hr/><tr><td align="left" balign="left">CREATED<br align="left"/>RESERVED<br align="left"/>PAID<br align="left"/>REFUNDED<br align="left"/>FAILED<br align="left"/></td></tr></table>>];
+  Review [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Review</b></td></tr><hr/><tr><td align="left" balign="left">-rating: int<br align="left"/>-text: String<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+create(): void<br align="left"/></td></tr></table>>];
+  Dispute [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Dispute</b></td></tr><hr/><tr><td align="left" balign="left">-reason: String<br align="left"/>-resolution: Decision<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+open(): void<br align="left"/>+close(decision): void<br align="left"/></td></tr></table>>];
+  User [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b><i>User</i></b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-email: String<br align="left"/></td></tr><hr/><tr><td> </td></tr></table>>];
+  Administrator [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Administrator</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+resolveDispute(dispute, decision): void<br align="left"/></td></tr></table>>];
+  Task -> Payment [arrowhead=vee, taillabel="1", headlabel="0..1", label="paid by"];
+  Task -> Review [arrowhead=vee, taillabel="1", headlabel="0..*", label="has"];
+  Task -> Dispute [arrowhead=vee, taillabel="1", headlabel="0..1", label="has"];
+  Review -> User [arrowhead=vee, taillabel="0..*", headlabel="1", label="author"];
+  User -> Administrator [dir=back, arrowtail=empty, arrowhead=none];
+  Administrator -> Dispute [arrowhead=vee, taillabel="1", headlabel="0..*", label="resolves"];
+  Payment -> PaymentStatus [style=dashed, arrowhead=vee];
+}
