@@ -1,0 +1,39 @@
+digraph Components {
+  rankdir=TB; nodesep=0.4; ranksep=0.6; bgcolor=white;
+  node [fontname="DejaVu Sans", fontsize=15];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#333333"];
+
+  node [shape=component, style=filled, fillcolor="#E8F0FE", color="#334466", margin="0.2,0.12"];
+  Web [label="«component»\nWebClient\n(React SPA)"];
+  Api [label="«component»\nApiLayer"];
+  Auth [label="«component»\nAuth"];
+  Tasks [label="«component»\nTasks"];
+  Apps [label="«component»\nApplications"];
+  Revs [label="«component»\nReviews"];
+  Disp [label="«component»\nDisputes"];
+  Pays [label="«component»\nPayments"];
+  Notif [label="«component»\nNotifications"];
+  Pay [label="«component»\nPaymentGateway\n(внешний)", fillcolor="#F3E5F5", color="#6A1B9A"];
+  Mail [label="«component»\nEmailService\n(внешний)", fillcolor="#F3E5F5", color="#6A1B9A"];
+
+  node [shape=circle, width=0.24, fixedsize=true, label="", style=filled, fillcolor=white, color="#334466", fontsize=13];
+  iRest [xlabel="IRestApi"]; iAuth [xlabel="IAuth"]; iTasks [xlabel="ITasks"]; iApps [xlabel="IApplications"];
+  iRev [xlabel="IReviews"]; iDisp [xlabel="IDisputes"]; iPay [xlabel="IPayments"]; iNtf [xlabel="INotifications"];
+  iGw [xlabel="IGateway"]; iMail [xlabel="IEmail"];
+
+  // provided interface (ball): sits right above its provider
+  edge [arrowhead=none, style=solid];
+  iRest -> Api; iAuth -> Auth; iTasks -> Tasks; iApps -> Apps; iRev -> Revs; iDisp -> Disp;
+  iPay -> Pays; iNtf -> Notif; iGw -> Pay; iMail -> Mail;
+
+  // required interface (socket): dependency from the consumer
+  edge [arrowhead=vee, style=dashed];
+  Web -> iRest;
+  Api -> iAuth; Api -> iTasks; Api -> iApps; Api -> iRev; Api -> iDisp;
+  Tasks -> iPay; Tasks -> iNtf;
+  Apps -> iTasks; Apps -> iNtf;
+  Revs -> iTasks;
+  Disp -> iPay; Disp -> iNtf;
+  Pays -> iGw;
+  Notif -> iMail;
+}

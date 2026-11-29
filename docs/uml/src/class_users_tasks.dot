@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.7; bgcolor=white; splines=true;
+  node [shape=none, margin=0, fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#222222", labeldistance=1.6, labelangle=-25];
+  User [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b><i>User</i></b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-email: String<br align="left"/>-passwordHash: String<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+login(email, password): Session<br align="left"/>+logout(): void<br align="left"/></td></tr></table>>];
+  Customer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Customer</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+createTask(data): Task<br align="left"/>+approveWork(task): void<br align="left"/>+returnForRevision(task, comment): void<br align="left"/></td></tr></table>>];
+  Performer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Performer</b></td></tr><hr/><tr><td align="left" balign="left">-rating: float<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+respond(task, price, days): Application<br align="left"/>+submitWork(task, result): void<br align="left"/></td></tr></table>>];
+  Administrator [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Administrator</b></td></tr><hr/><tr><td> </td></tr><hr/><tr><td align="left" balign="left">+resolveDispute(dispute, decision): void<br align="left"/></td></tr></table>>];
+  Task [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Task</b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-title: String<br align="left"/>-description: String<br align="left"/>-category: String<br align="left"/>-budget: Money<br align="left"/>-deadline: Date<br align="left"/>-status: TaskStatus<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+publish(): void<br align="left"/>+selectPerformer(app): void<br align="left"/>+submitWork(): void<br align="left"/>+complete(): void<br align="left"/>+cancel(): void<br align="left"/></td></tr></table>>];
+  Application [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Application</b></td></tr><hr/><tr><td align="left" balign="left">-id: int<br align="left"/>-price: Money<br align="left"/>-durationDays: int<br align="left"/>-message: String<br align="left"/></td></tr><hr/><tr><td align="left" balign="left">+select(): void<br align="left"/>+reject(): void<br align="left"/></td></tr></table>>];
+  Attachment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#E8F0FE"><tr><td><b>Attachment</b></td></tr><hr/><tr><td align="left" balign="left">-fileName: String<br align="left"/>-path: String<br align="left"/>-sizeBytes: long<br align="left"/></td></tr><hr/><tr><td> </td></tr></table>>];
+  TaskStatus [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" bgcolor="#FFF8E1"><tr><td><font point-size="12">«enumeration»</font><br/><b>TaskStatus</b></td></tr><hr/><tr><td align="left" balign="left">DRAFT<br align="left"/>PUBLISHED<br align="left"/>IN_PROGRESS<br align="left"/>ON_REVIEW<br align="left"/>REVISION<br align="left"/>DISPUTE<br align="left"/>COMPLETED<br align="left"/>CANCELLED<br align="left"/></td></tr></table>>];
+  User -> Customer [dir=back, arrowtail=empty, arrowhead=none];
+  User -> Performer [dir=back, arrowtail=empty, arrowhead=none];
+  User -> Administrator [dir=back, arrowtail=empty, arrowhead=none];
+  Customer -> Task [arrowhead=vee, taillabel="1", headlabel="0..*", label="creates"];
+  Performer -> Application [arrowhead=vee, taillabel="1", headlabel="0..*", label="sends"];
+  Task -> Application [dir=both, arrowtail=odiamond, arrowhead=none, taillabel="1", headlabel="0..*", label="receives"];
+  Task -> Attachment [dir=both, arrowtail=diamond, arrowhead=none, taillabel="1", headlabel="0..*", label="has"];
+  Task -> TaskStatus [style=dashed, arrowhead=vee];
+}

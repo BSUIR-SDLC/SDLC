@@ -1,0 +1,48 @@
+digraph Deployment {
+  rankdir=TB; nodesep=0.45; ranksep=0.8; bgcolor=white; compound=true; newrank=true;
+  node [fontname="DejaVu Sans", fontsize=15, shape=note, style=filled, fillcolor="#FFFDE7", color="#8A7E00"];
+  edge [fontname="DejaVu Sans", fontsize=13, color="#333333"];
+  graph [fontname="DejaVu Sans Bold", fontsize=14, style="filled", labeljust=c];
+
+  subgraph cluster_client {
+    label="«device»  Компьютер пользователя"; fillcolor="#ECEFF1"; color="#455A64";
+    subgraph cluster_browser {
+      label="«execution environment»  Веб-браузер"; fillcolor="white"; color="#455A64";
+      spa [label="«artifact»\nbundle.js (React SPA)"];
+    }
+  }
+  subgraph cluster_app {
+    label="«device»  Сервер приложения"; fillcolor="#ECEFF1"; color="#455A64";
+    subgraph cluster_ngx {
+      label="«execution environment»  Nginx"; fillcolor="white"; color="#455A64";
+      static [label="«artifact»\nstatic/ (сборка SPA)"];
+    }
+    subgraph cluster_node {
+      label="«execution environment»  Node.js 20"; fillcolor="white"; color="#455A64";
+      api [label="«artifact»\ndonedeal-api (dist/)"];
+    }
+  }
+  subgraph cluster_db {
+    label="«device»  Сервер базы данных"; fillcolor="#ECEFF1"; color="#455A64";
+    subgraph cluster_pg {
+      label="«execution environment»  PostgreSQL 16"; fillcolor="white"; color="#455A64";
+      dbf [label="«artifact»\ndonedeal.sql (схема и данные)"];
+    }
+  }
+  gw [shape=box3d, label="«device»\nПлатёжный шлюз\n(тестовый режим)", fillcolor="#F3E5F5", color="#6A1B9A"];
+  ml [shape=box3d, label="«device»\nПочтовый сервис", fillcolor="#F3E5F5", color="#6A1B9A"];
+
+  node [shape=component, fillcolor="#E8F0FE", color="#334466"];
+  cWeb [label="«component»\nWebClient"];
+  cSrv [label="«subsystem»\nDoneDeal Server"];
+
+  spa -> static [label=" HTTPS"];
+  static -> api [label=" HTTP (localhost):\nREST / JSON"];
+  api -> dbf [label=" TCP 5432 (SQL)"];
+  api -> gw [label=" HTTPS (REST)"];
+  gw -> api [label=" HTTPS (webhook)", style=dashed, constraint=false];
+  api -> ml [label=" SMTP / HTTPS API"];
+
+  edge [style=dashed, arrowhead=vee, label="«manifest»", fontcolor="#7A1F1F", color="#7A1F1F", constraint=false];
+  spa -> cWeb; api -> cSrv;
+}
