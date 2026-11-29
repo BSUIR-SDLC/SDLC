@@ -1,0 +1,28 @@
+@startuml st-session
+!include _style.iuml
+mainframe state machine **SM-02** Игровая сессия
+skinparam StateBackgroundColor white
+skinparam StateBorderColor black
+hide empty description
+
+state "Активна" as Active {
+  state "Идёт отсчёт" as Counting
+  Counting : do / показывать время\nв боковой панели
+  Counting --> Counting : тик 60 с /\nзаписать время окончания
+}
+state "Незавершена" as Unfinished
+Unfinished : окончание = последняя\nсохранённая отметка
+state "Сохранена" as Saved
+state "Отброшена" as Discarded
+
+[*] --> Counting : нажата ▶ /\nоткрыть сессию в базе
+Active --> Saved : нажата ■ [длительность ≥ 60 с]
+Active --> Discarded : нажата ■ [длительность < 60 с]
+Active --> Saved : запуск другой игры\n[остановка подтверждена]
+Active --> Unfinished : аварийное завершение\nприложения
+Unfinished --> Saved : запуск приложения\n[длительность ≥ 60 с]
+Unfinished --> Discarded : запуск приложения\n[длительность < 60 с]
+Saved --> Saved : ручная правка\n[нет пересечений]
+Saved --> [*] : удаление сессии\nили игры
+Discarded --> [*]
+@enduml

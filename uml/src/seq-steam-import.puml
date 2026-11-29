@@ -1,0 +1,60 @@
+@startuml seq-steam-import
+!include _style.iuml
+!pragma teoz true
+mainframe sd **SD-02** Импорт библиотеки Steam (UC-14, UC-16)
+skinparam roundCorner 0
+skinparam SequenceLifeLineBorderColor black
+skinparam ParticipantBackgroundColor white
+skinparam SequenceGroupBackgroundColor white
+hide footbox
+
+participant ":ImportView" as UI
+participant "<<пул io>>\n:ImportTask" as Task
+participant ":SteamClient" as SC
+participant "<<внешняя система>>\nSteam Web API" as API
+participant ":ImportPipeline" as IP
+participant "<<база данных>>\n:SQLite" as DB
+
+[-> UI : importSteam(steamId)
+activate UI
+UI ->> Task : submit(steamId)
+activate Task
+UI -->[ : интерфейс не блокируется
+deactivate UI
+Task -> SC : ownedGames(steamId)
+activate SC
+{req} SC ->> API : GET GetOwnedGames
+activate API
+|||
+|||
+{resp} API -->> SC : 200 JSON
+{req} <-> {resp} : {0..10 с}
+note right of API : при отказе – до 3 повторов\nчерез 2, 4, 8 с
+deactivate API
+SC --> Task : список игр
+deactivate SC
+Task -> IP : preview(список)
+activate IP
+create "p:ImportPreview" as Prev
+IP -> Prev : <<create>>
+IP --> Task : p
+deactivate IP
+Task ->> UI : Platform.runLater(показать p)
+activate UI
+Task -> Task !! : задача завершена
+deactivate UI
+...пользователь отмечает игры в предпросмотре...
+UI -> IP : commit(p)
+activate UI
+activate IP
+IP -> DB : INSERT … в одной транзакции
+activate DB
+DB --> IP : ok
+deactivate DB
+IP --> UI : отчёт об импорте
+deactivate IP
+deactivate UI
+opt ответ 401 или 403
+  ref over UI, API : Обработать ошибку импорта\n(«Неверный ключ или закрытый профиль»)
+end
+@enduml

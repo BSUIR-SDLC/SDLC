@@ -1,0 +1,57 @@
+@startuml act-session
+!include _style.iuml
+mainframe activity **AD-02** Учёт сессии таймером (UC-08, UC-09, UC-11)
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor black
+skinparam ActivityDiamondBackgroundColor white
+skinparam SwimlaneBorderColor black
+skinparam ConditionStyle diamond
+skinparam ConditionEndStyle diamond
+
+|Игрок|
+start
+:Нажать ▶ у игры\n(или Ctrl+Shift+S);
+|GameShelf|
+if (Идёт сессия другой игры?) then ([да])
+  |Игрок|
+  if (Остановить её?) then ([нет])
+    stop
+  else ([да])
+    |GameShelf|
+    :Остановить и сохранить\nтекущую сессию;
+  endif
+else ([нет])
+endif
+|GameShelf|
+if (Игра пройдена?) then ([да])
+  |Игрок|
+  if (Начать повторное\nпрохождение?) then ([да])
+    |GameShelf|
+    :Создать прохождение № N + 1,\nстатус «Играю»;
+  else ([записать без смены статуса])
+  endif
+else ([нет])
+endif
+|GameShelf|
+:Открыть сессию «Таймер»\nи записать её в базу;
+if (Статус «Бэклог», «Отложено»\nили «Брошено»?) then ([да])
+  :Перевести игру в «Играю»,\nзаписать историю статусов;
+else ([нет])
+endif
+fork
+  :Показывать отсчёт времени\nв боковой панели;
+fork again
+  while (Сессия активна?) is ([да])
+    :Раз в 60 с записать\nвремя окончания;
+  endwhile ([нет])
+end fork
+|Игрок|
+:Нажать ■ «Остановить»;
+|GameShelf|
+if (Длительность ≥ 60 с?) then ([да])
+  :Закрыть сессию,\nобновить «Сыграно» и «Осталось»;
+else ([нет])
+  :Удалить сессию;
+endif
+stop
+@enduml

@@ -1,0 +1,16 @@
+' Общее оформление диаграмм GameShelf (ADR-0008)
+!pragma layout smetana
+skinparam dpi 200
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor black
+skinparam roundCorner 12
+skinparam NoteBackgroundColor white
+skinparam NoteBorderColor black
+skinparam ActorStyle stick
+skinparam usecase {
+  BackgroundColor white
+  BorderColor black
+}

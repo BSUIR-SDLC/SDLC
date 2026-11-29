@@ -1,0 +1,52 @@
+@startuml act-add-game
+!include _style.iuml
+mainframe activity **AD-01** Добавление игры (UC-01, UC-02)
+skinparam ActivityBackgroundColor white
+skinparam ActivityBorderColor black
+skinparam ActivityDiamondBackgroundColor white
+skinparam SwimlaneBorderColor black
+skinparam ConditionStyle diamond
+skinparam ConditionEndStyle diamond
+
+|Игрок|
+start
+:Нажать «Добавить игру» (Ctrl+N);
+|GameShelf|
+:Открыть форму со статусом «Бэклог»;
+|Игрок|
+:Ввести название;
+if (Искать метаданные в RAWG?) then ([да])
+  |GameShelf|
+  :Найти игру в RAWG\n(не чаще 1 запроса в секунду);
+  if (Сеть доступна?) then ([да])
+    |Игрок|
+    :Выбрать результат поиска;
+    |GameShelf|
+    :Заполнить жанры, год,\nобложку и оценку прохождения;
+  else ([нет])
+    :Показать сообщение\n«RAWG недоступен»;
+  endif
+  |Игрок|
+else ([нет])
+endif
+:Выбрать платформу,\nзаполнить остальные поля;
+:Нажать «Сохранить»;
+|GameShelf|
+:Проверить поля;
+while (Есть ошибка?) is ([да])
+  :Подсветить поле с ошибкой;
+  note right: Игрок исправляет\nзначение и снова\nнажимает «Сохранить»
+  :Проверить поля;
+endwhile ([нет])
+if (Есть игра с тем же\nназванием и платформой?) then ([да])
+  if (Игрок подтвердил\nдобавление дубликата?) then ([нет])
+    :Закрыть форму без изменений;
+    stop
+  else ([да])
+  endif
+else ([нет])
+endif
+:Записать игру, прохождение № 1\nи начальный статус в одной транзакции;
+:Показать игру в библиотеке;
+stop
+@enduml

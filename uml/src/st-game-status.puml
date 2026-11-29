@@ -1,0 +1,36 @@
+@startuml st-game-status
+!include _style.iuml
+mainframe state machine **SM-01** Статус прохождения игры
+skinparam StateBackgroundColor white
+skinparam StateBorderColor black
+hide empty description
+
+state "Не завершена (бэклог)" as Open {
+  state "Бэклог" as Backlog
+  state "Играю" as Playing
+  state "Отложено" as OnHold
+  Playing : entry / записать переход\nв историю статусов
+  [*] --> Backlog
+  Backlog --> Playing : выбор статуса /\nначало сессии
+  Playing --> Backlog : выбор статуса
+  Playing --> OnHold : выбор статуса
+  OnHold --> Playing : выбор статуса /\nначало сессии
+  OnHold --> Backlog : выбор статуса
+  Backlog --> OnHold : выбор статуса
+}
+state "Пройдено" as Done
+state "Пройдено на 100 %" as Done100
+state "Брошено" as Dropped
+
+[*] --> Open : добавление игры
+Open --> Done : выбор статуса
+Open --> Dropped : выбор статуса
+Playing --> Done100 : выбор статуса
+Done --> Done100 : выбор статуса
+Done --> Playing : повторное прохождение /\nномер прохождения + 1
+Done100 --> Playing : повторное прохождение /\nномер прохождения + 1
+Dropped --> Backlog : выбор статуса
+Dropped --> Playing : выбор статуса /\nначало сессии
+
+note "Из любого состояния:\nудаление игры → конечное состояние" as N1
+@enduml

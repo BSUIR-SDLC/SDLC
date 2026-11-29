@@ -1,0 +1,73 @@
+@startuml seq-start-timer
+!include _style.iuml
+mainframe sd **SD-01** Запуск сессии таймером (UC-09)
+skinparam roundCorner 0
+skinparam SequenceLifeLineBorderColor black
+skinparam ParticipantBackgroundColor white
+skinparam SequenceGroupBackgroundColor white
+hide footbox
+
+actor "Игрок" as P
+participant ":LibraryView" as UI
+participant ":SessionService" as SS
+participant ":StatusService" as ST
+participant ":SessionTimer" as T
+participant "<<база данных>>\n:SQLite" as DB
+
+P -> UI : нажата ▶ (gameId)
+activate UI
+UI -> SS : start(gameId, false, NOT_ASKED)
+activate SS
+SS -> T : isRunningFor(gameId)
+activate T
+T --> SS : false
+deactivate T
+opt идёт сессия другой игры
+  SS --> UI : NEEDS_CONFIRMATION
+  UI -> P : «Остановить текущую сессию?»
+  P --> UI : да
+  UI -> SS : start(gameId, true, NOT_ASKED)
+  ref over SS, DB : Остановить и сохранить текущую сессию (stop)
+end
+SS -> ST : statusOf(gameId)
+activate ST
+ST -> DB : SELECT status FROM game
+activate DB
+DB --> ST : BACKLOG
+deactivate DB
+ST --> SS : BACKLOG
+deactivate ST
+SS -> T : start(gameId)
+activate T
+create "a:Active" as A
+T -> A : <<create>>
+T --> SS : a
+deactivate T
+SS -> DB : BEGIN
+SS -> DB : INSERT play_session (open = 1)
+activate DB
+DB --> SS : id
+deactivate DB
+SS -> ST : onSessionStart(c, gameId)
+activate ST
+ST -> ST : policy.onSessionStart(BACKLOG)
+ST -> DB : UPDATE game; INSERT status_change
+ST --> SS : PLAYING
+deactivate ST
+SS -> DB : COMMIT
+SS --> UI : STARTED
+deactivate SS
+UI -> UI : показать отсчёт\nв боковой панели
+loop каждые 60 с, пока сессия активна
+  UI -> SS : checkpoint()
+  activate SS
+  SS -> DB : UPDATE play_session SET end_at
+  SS --> UI
+  deactivate SS
+end
+deactivate UI
+note over DB
+  {потеря при сбое ≤ 60 с}
+  REQ-REL-001
+end note
+@enduml
