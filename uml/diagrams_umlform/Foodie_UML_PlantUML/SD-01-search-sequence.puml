@@ -1,0 +1,53 @@
+@startuml SD-01
+title SD-01 Поиск блюда в каталоге (UC-03, UC-02)
+skinparam monochrome true
+skinparam shadowing false
+autonumber
+
+participant ":CatalogWidget" as Widget
+participant ":MenuService" as Service
+participant ":SqliteDishRepository" as Repo
+database "«SQLite»\nfoodie.db" as DB
+
+Widget -> Widget : textChanged(text)
+alt text.trimmed() пуст (UC-03, А1)
+  ref over Widget, Service : Просмотреть меню категории (UC-02)
+else запрос задан
+  Widget -> Service : search(text)
+  activate Service
+  Service -> Service : needle = text.trimmed()
+  create participant "r:SearchResult" as Result
+  Service -> Result : «create»
+  Service -> Repo : availableDishes()
+  activate Repo
+  Repo -> DB : «create» prepare(SELECT … WHERE\nis_available = 1 AND (? = '' OR c.name = ?))
+  activate DB
+  Repo -> DB : addBindValue(...), exec()
+  DB --> Repo : SQL с параметрами
+  loop для каждой строки
+    Repo -> DB : next(), value(i)
+    DB --> Repo : поля блюда
+    Repo -> Repo : dishes.append(Dish)
+  end
+  Repo -> DB : ~QSqlQuery()
+  DB --> Repo : QList<Dish>
+  deactivate DB
+  deactivate Repo
+  loop для каждого блюда
+    opt name.contains(needle, CaseInsensitive)
+      Service -> Service : dishes.append(dish)
+    end
+  end
+  Service -> Service : sortByName(dishes)
+  opt dishes пуст (UC-03, А2)
+    Service -> Service : message = «По запросу «…» ничего не найдено»
+  end
+  Service --> Widget : r
+  Widget -> Widget : show(r.dishes, r.message)
+  deactivate Service
+end
+note over Widget, DB
+  {от textChanged до show ≤ 1 с при 1000 блюд}
+  REQ-PERF-003
+end note
+@enduml

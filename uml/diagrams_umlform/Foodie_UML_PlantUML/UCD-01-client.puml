@@ -1,0 +1,51 @@
+@startuml UCD-01
+title UCD-01 Foodie 1.0 — клиент: меню, корзина и заказы
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Клиент\nЗаказывает еду, собирает корзину,\nоформляет и отслеживает заказы" as Client
+
+rectangle "Foodie" {
+  usecase "UC-02\nПросмотреть меню\nПо категориям" as UC02
+  usecase "UC-03\nНайти блюдо\nПо части названия" as UC03
+  usecase "UC-04\nУправлять корзиной\nДобавить, изменить, удалить" as UC04
+  usecase "UC-05\nРассчитать стоимость\nПодытог, доставка, скидка, итог" as UC05
+  usecase "UC-09\nПодобрать набор «Умной корзиной»\nБюджет, люди, предпочтения" as UC09
+  usecase "UC-06\nОформить заказ\nАдрес, оплата, сохранение" as UC06
+  usecase "UC-10\nОтследить статус заказа\nТекущий статус" as UC10
+  usecase "UC-11\nПросмотреть историю заказов\nДата, состав, сумма" as UC11
+  usecase "UC-12\nПовторить заказ\nТолько доступные блюда" as UC12
+  usecase "UC-07\nПрименить промокод\nСкидка в процентах" as UC07
+  usecase "UC-08\nПровести демонстрационную оплату\nБез списания" as UC08
+}
+
+Client --> UC02
+Client --> UC03
+Client --> UC04
+Client --> UC09
+Client --> UC06
+Client --> UC10
+Client --> UC11
+
+UC04 ..> UC05 : <<include>>
+UC06 ..> UC05 : <<include>>
+UC09 ..> UC05 : <<include>>
+
+UC08 ..> UC06 : <<extend>>
+note on link
+  Условие: {способ оплаты = карта}
+  Точка расширения: оплата
+end note
+UC07 ..> UC06 : <<extend>>
+note on link
+  Условие: {введён промокод}
+  Точка расширения: ввод промокода
+end note
+UC12 ..> UC11 : <<extend>>
+note on link
+  Условие: {выбран заказ и нажато «Повторить»}
+  Точка расширения: просмотр заказа
+end note
+@enduml

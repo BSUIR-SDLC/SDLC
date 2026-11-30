@@ -1,0 +1,58 @@
+﻿@startuml UCD-01
+left to right direction
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+actor "Клиент" as Client
+
+rectangle "Foodie — система управления заказами" {
+
+    usecase "UC-01\nВойти в систему" as UC01
+    usecase "UC-02\nПросмотреть меню" as UC02
+    usecase "UC-03\nНайти блюдо" as UC03
+    usecase "UC-04\nУправлять корзиной" as UC04
+    usecase "UC-05\nРассчитать стоимость" as UC05
+    usecase "UC-06\nОформить заказ" as UC06
+    usecase "UC-07\nПрименить промокод" as UC07
+    usecase "UC-08\nДемонстрационная оплата" as UC08
+    usecase "UC-09\nУмная корзина" as UC09
+    usecase "UC-10\nОтследить статус заказа" as UC10
+    usecase "UC-11\nПросмотреть историю заказов" as UC11
+    usecase "UC-12\nПовторить заказ" as UC12
+}
+
+Client -- UC01
+Client -- UC02
+Client -- UC03
+Client -- UC04
+Client -- UC06
+Client -- UC09
+Client -- UC10
+Client -- UC11
+
+UC04 ..> UC05 : <<include>>
+UC06 ..> UC05 : <<include>>
+UC09 ..> UC05 : <<include>>
+
+UC07 ..> UC06 : <<extend>>
+UC08 ..> UC06 : <<extend>>
+UC12 ..> UC11 : <<extend>>
+
+note bottom of UC05
+  Единый компонент расчёта стоимости:
+  PriceCalculator
+end note
+
+note bottom of UC08
+  Реальное списание денежных средств
+  не выполняется
+end note
+
+@enduml
