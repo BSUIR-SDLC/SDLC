@@ -1,0 +1,60 @@
+@startuml SD-02
+title SD-02 Подтверждение заказа (UC-06, UC-05, UC-08)
+skinparam monochrome true
+skinparam shadowing false
+autonumber
+
+participant ":CheckoutDialog" as Dialog
+participant ":OrderService" as OrderService
+participant ":Cart" as Cart
+participant "PriceCalculator" as Calculator
+participant ":PaymentService" as Payment
+participant ":OrderRepository" as Repository
+participant ":OperatorPanel" as Operator
+
+Dialog -> OrderService : clicked(«Подтвердить»)\nplaceOrder(cart, form)
+activate OrderService
+OrderService -> OrderService : validate(form)
+
+alt адрес или телефон не заполнен (UC-06, А3)
+  OrderService --> Dialog : ValidationError(field)
+  Dialog -> Dialog : показать ошибку у поля
+else форма корректна
+  OrderService -> Cart : items()
+  Cart --> OrderService : позиции
+  ref over OrderService, Calculator : Рассчитать стоимость (UC-05)
+  opt способ оплаты = карта (UC-08)
+    OrderService -> Payment : payDemo(total, card)
+    activate Payment
+    Payment -> Payment : проверка Луна, срок
+    Payment --> OrderService : PaymentInfo(last4)
+    deactivate Payment
+  end
+  create participant "o:Order" as Order
+  OrderService -> Order : «create» status = Новый
+  OrderService -> Repository : save(o, items)
+  activate Repository
+  Repository -> Repository : transaction()
+  alt ошибка записи (UC-06, Е1)
+    Repository -> Repository : rollback()
+    Repository --> OrderService : false
+    OrderService --> Dialog : SaveError
+    Dialog -> Dialog : сообщение, корзина сохранена
+  else записано
+    Repository -> Repository : commit()
+    Repository --> OrderService : orderId
+    OrderService -> Cart : clear()
+    OrderService ->> Operator : orderCreated(orderId)\nQt-сигнал, асинхронно (QueuedConnection)
+    OrderService --> Dialog : orderId, total
+    Dialog -> Dialog : показать номер и сумму
+    Dialog -> Dialog : accept() и удаление окна
+  end
+  deactivate Repository
+end
+deactivate OrderService
+
+note over Dialog, Operator
+  {пересчёт корзины до 50 позиций ≤ 200 мс}
+  REQ-PERF-002
+end note
+@enduml

@@ -1,0 +1,37 @@
+@startuml UCD-02
+title UCD-02 Foodie 1.0 — персонал службы доставки
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+actor "Оператор\nПринимает заказы, ведёт\nих по статусам" as Operator
+actor "Администратор\nМеню, цены, промокоды;\nможет всё, что Оператор" as Admin
+actor "Клиент\nЗаказывает еду" as Client
+actor "Курьер\nДоставляет назначенные\nзаказы" as Courier
+
+Admin -|> Operator
+
+rectangle "Foodie" {
+  usecase "UC-17\nУправлять промокодами\nПроцент и срок" as UC17
+  usecase "UC-18\nЭкспортировать историю заказов\nФайл CSV" as UC18
+  usecase "UC-16\nУправлять меню\nБлюда, цены, доступность" as UC16
+  usecase "UC-01\nВойти в систему\nОкно по роли" as UC01
+  usecase "UC-14\nДоставить заказ\nОтметка о вручении" as UC14
+  usecase "UC-13\nОбработать заказ\nПринять, готовить, назначить" as UC13
+  usecase "UC-15\nСменить статус заказа\nПо жизненному циклу SM-01" as UC15
+}
+
+Admin --> UC17
+Admin --> UC18
+Admin --> UC16
+Admin --> UC01
+Operator --> UC13
+Operator --> UC01
+Courier --> UC14
+Courier --> UC01
+Client --> UC01
+
+UC14 ..> UC15 : <<include>>
+UC13 ..> UC15 : <<include>>
+@enduml
