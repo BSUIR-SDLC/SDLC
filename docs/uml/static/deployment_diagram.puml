@@ -1,0 +1,29 @@
+@startuml
+node "«device» Host Workstation / Server\n(Windows / Linux x86_64)" {
+  node "«executionEnvironment» Python 3.10+ Runtime\n(AsyncIO Event Loop & HTTP Server)" {
+    artifact "«artifact» emulator_app.py" as app {
+      artifact "«file» cli_parser.py" as cli
+      artifact "«file» state_manager.py" as st
+      artifact "«file» http_server.py" as srv
+    }
+    artifact "«file» config.env" as env
+    artifact "«library» stdlib (asyncio, json, http)" as lib
+  }
+}
+
+node "«device» Monitoring Node" {
+  node "«executionEnvironment» Rule Engine Service" {
+    artifact "«artifact» rule_engine.service" as re_art
+  }
+}
+
+component "«component» IoTDeviceEmulator" as comp_emu
+component "«component» CommandAPI & Auth" as comp_api
+
+app ..> comp_emu : <<manifest>>
+srv ..> comp_api : <<manifest>>
+app ..> lib : <<use>>
+app ..> env : <<read>>
+
+"«device» Host Workstation / Server\n(Windows / Linux x86_64)" -- "«device» Monitoring Node" : HTTP/1.1 (TCP/IP, Port 8080)
+@enduml
