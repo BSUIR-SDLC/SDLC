@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class SensorBase <<abstract>> {
+  # device_id : String
+  # status : String
+  + <<create>> SensorBase(device_id : String)
+  + get_device_id() : String
+  + {abstract} read_value() : Any
+}
+
+class TemperatureSensor {
+  - base_temp : Float
+  - temp_offset : Float
+  + <<create>> TemperatureSensor(device_id : String, base_temp : Float)
+  + set_offset(offset : Float) : void
+  + read_value() : Float
+}
+
+class MotionSensor {
+  - probability : Float
+  - forced_motion : Boolean
+  + <<create>> MotionSensor(device_id : String, prob : Float)
+  + set_forced(state : Boolean) : void
+  + read_value() : Boolean
+}
+
+class DeviceState {
+  - interval_sec : Integer
+  - mode : String
+  - lock : asyncio.Lock
+  + <<create>> DeviceState(interval : Integer)
+  + get_interval() : Integer
+  + update_state(interval : Integer, mode : String, offset : Float) : void
+  + get_snapshot() : Dict
+}
+
+class TelemetryPayload <<dataclass>> {
+  + device_id : String
+  + timestamp : Integer
+  + temperature : Float
+  + motion : Boolean
+  + status : String
+  + to_json() : String
+}
+
+class AuthMiddleware {
+  - expected_token : String
+  + <<create>> AuthMiddleware(token : String)
+  + validate_bearer(auth_header : String) : Boolean
+}
+
+class CommandController {
+  - state : DeviceState
+  - auth : AuthMiddleware
+  + <<create>> CommandController(state : DeviceState, auth : AuthMiddleware)
+  + handle_post_command(headers : Dict, body : Dict) : HTTPResponse
+}
+
+class DeviceEmulator {
+  - config : CLIConfig
+  - running : Boolean
+  + <<create>> DeviceEmulator(config : CLIConfig)
+  + start() : void
+  + stop() : void
+  - telemetry_loop() : void
+}
+
+SensorBase <|-- TemperatureSensor
+SensorBase <|-- MotionSensor
+
+DeviceEmulator *-- "1" DeviceState : owns >
+DeviceEmulator *-- "1" TemperatureSensor : temp_sensor >
+DeviceEmulator *-- "1" MotionSensor : motion_sensor >
+DeviceEmulator o-- "1" CommandController : routes >
+
+CommandController --> "1" AuthMiddleware : validates via >
+CommandController --> "1" DeviceState : mutates >
+DeviceEmulator ..> TelemetryPayload : <<create>>
+@enduml

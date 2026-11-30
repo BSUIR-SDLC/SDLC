@@ -1,0 +1,48 @@
+@startuml
+skinparam componentStyle uml2
+
+package "«subsystem» IoTDeviceEmulator" {
+  portin "CLI_In" as p_cli
+  portin "HTTP_Command_In" as p_cmd
+  portout "Telemetry_Out" as p_tel
+
+  component [CLIConfigurator] as CLI
+  component [CommandAPI] as API
+  component [AuthGuard] as Auth
+  component [StateManager] as State
+  component [TelemetryEngine] as Engine
+
+  interface "IConfig" as IConfig
+  interface "IAuthValidator" as IAuth
+  interface "IStateAccess" as IState
+
+  p_cli --> CLI
+  p_cmd --> API
+  Engine --> p_tel
+
+  CLI -down-( IConfig
+  IConfig -down- State
+
+  API -right-( IAuth
+  IAuth -right- Auth
+
+  API -down-( IState
+  IState -down- State
+
+  Engine -right-( IState
+}
+
+component [Operator / QA Console] as Op
+component [Rule Engine (External)] as RE
+component [Telemetry Consumer / Log] as Log
+
+interface "ITelemetryStream" as ITel
+interface "ICommandEndpoint" as ICmd
+
+Op --> p_cli
+RE -down-( ICmd
+ICmd -down- p_cmd
+
+p_tel -right- ITel
+ITel )-right- Log
+@enduml
