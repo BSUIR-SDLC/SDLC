@@ -1,0 +1,37 @@
+@startuml sequence-open-dispute
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+title Открытие спора
+actor "Исполнитель" as User
+participant "Web UI" as UI <<HTML>>
+participant ":DisputeService" as DS
+participant ":ReviewService" as RS
+database "PostgreSQL" as DB
+participant ":NotificationService" as NS
+User -> UI : отправить форму спора
+activate UI
+UI -> DS : openDispute(reviewId, userId, reason, text)
+activate DS
+DS -> RS : getReview(reviewId)
+activate RS
+RS -> DB : SELECT review
+RS --> DS : review
+deactivate RS
+alt пользователь не автор и не адресат
+  DS --> UI : 403 Forbidden
+else активный спор уже существует
+  DS --> UI : 409 Conflict
+else допустимый спор
+  create "d:Dispute" as D
+  DS -> D : <<create>>
+  DS -> DB : INSERT dispute (status = Open, due_at)
+  DS -> RS : markDisputed(reviewId)
+  DS ->> NS : notify(moderator, otherParty)
+  DS --> UI : 201 Created
+end
+deactivate DS
+UI --> User : статус спора «Открыт»
+deactivate UI
+@enduml

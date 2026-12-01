@@ -1,0 +1,39 @@
+@startuml sequence-resolve-dispute
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+title Решение спора: скрыть отзыв
+actor "Модератор" as Mod
+participant "Web UI" as UI <<HTML>>
+participant ":DisputeService" as DS
+participant ":ReviewService" as RS
+participant ":RatingCalculator" as RC
+database "PostgreSQL" as DB
+participant ":NotificationService" as NS
+Mod -> UI : решение «скрыть» + обоснование
+activate UI
+UI -> DS : decide(disputeId, HIDE, justification)
+activate DS
+ref over DS : Проверка роли модератора
+alt обоснование пустое
+  DS --> UI : 422 Unprocessable
+else обоснование указано
+  DS -> DB : INSERT decision, статус «Решён»
+  DS -> RS : hideReview(reviewId)
+  activate RS
+  RS -> DB : INSERT version, статус «hidden»
+  RS -> RC : calculate(reviews)
+  activate RC
+  RC --> RS : rating
+  deactivate RC
+  RS -> DB : UPDATE rating
+  RS --> DS : ok
+  deactivate RS
+  DS ->> NS : notify(buyer, seller)
+  DS --> UI : 200 OK
+end
+deactivate DS
+UI --> Mod : спор решён
+deactivate UI
+@enduml
