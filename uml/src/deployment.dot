@@ -1,0 +1,29 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=15, rankdir=LR, splines=true, nodesep=0.35, ranksep=0.9, pad=0.3, label="Диаграмма развёртывания EasyTicket (Docker Compose)", labelloc=t];
+  node  [fontname="DejaVu Sans", fontsize=12, style=filled, fillcolor="#FEFECE", color="#A80036"];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#A80036"];
+  subgraph cluster_dev { label="«device» Устройство пользователя"; style=filled; fillcolor="#F4F4F4"; color="#A80036"; fontname="DejaVu Sans";
+    Browser [shape=box3d, label="«execution environment»\nБраузер"];
+    Page [shape=note, label="«artifact»\nevent.html + JS\n(схема зала, корзина)"];
+    Page -> Browser [style=dashed, arrowhead=none];
+  }
+  subgraph cluster_host { label="«device» Хост Docker Compose"; style=filled; fillcolor="#F4F4F4"; color="#A80036"; fontname="DejaVu Sans";
+    App [shape=box3d, label="app\n«container, python:3.12-slim»\nпорт 8000"];
+    Pkg [shape=note, label="«artifact»\neasyticket (src/easyticket/)"];
+    Req [shape=note, label="«artifact»\nrequirements.txt\nfastapi, uvicorn, jinja2, psycopg2"];
+    Comp [shape=component, label="«component»\nEasyTicket"];
+    Db [shape=box3d, label="db\n«container, postgres:16»\nпорт 5432 (внутренний)"];
+    DbArt [shape=cylinder, label="БД easyticket"];
+    Mail [shape=box3d, label="smtp\n«container, mailhog/mailhog»\nпорты 1025, 8025"];
+    Mh [shape=note, label="«artifact»\nMailHog"];
+    Pkg -> App [style=dashed, arrowhead=none]; Req -> App [style=dashed, arrowhead=none];
+    Pkg -> Comp [style=dashed, arrowhead=vee, label="«manifest»"];
+    DbArt -> Db [style=dashed, arrowhead=none]; Mh -> Mail [style=dashed, arrowhead=none];
+  }
+  Browser -> App [dir=both, arrowhead=none, arrowtail=none, label="HTTP :8000\n(HTTPS на продуктивном хосте)"];
+  App -> Db [dir=both, arrowhead=none, arrowtail=none, label="TCP :5432\nDATABASE_URL (psycopg2)"];
+  App -> Mail [dir=both, arrowhead=none, arrowtail=none, label="SMTP :1025"];
+  Browser -> Mail [dir=both, arrowhead=none, arrowtail=none, label="HTTP :8025\n(просмотр писем, разработка)"];
+  Env [shape=note, fillcolor="white", label="Переменные окружения:\nSECRET_KEY, ADMIN_PASSWORD,\nDATABASE_URL"];
+  Env -> App [style=dotted, arrowhead=none];
+}

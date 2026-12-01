@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ e.title }} — EasyTicket{% endblock %}
+{% block content %}
+<p><a href="/">← К афише</a></p>
+<h1>{{ e.title }}</h1>
+<p><span class="tag">{{ e.genre }}</span></p>
+<p>{{ e.starts_at | dt }}, {{ e.venue }}</p>
+<p>{{ e.description }}</p>
+<h2>Цены по категориям мест</h2>
+<ul>
+  {% for p in e.prices %}<li>{{ p.category }}: {{ p.price_byn | price }}</li>{% endfor %}
+</ul>
+<h2>Схема зала</h2>
+{% if seat_map %}
+<ul class="legend" aria-label="Легенда">
+  <li><span class="seat free">□</span> Свободно</li>
+  <li><span class="seat reserved">□</span> Забронировано</li>
+  <li><span class="seat sold">□</span> Продано</li>
+  <li><span class="seat mine">□</span> Ваш выбор</li>
+</ul>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="seat-map" data-event-id="{{ e.id }}">
+  {% for row, seats in rows.items() %}
+  <div class="seat-row"><span class="row-label">Ряд {{ row }}</span>
+    {% for s in seats %}<button type="button" class="seat {{ s.status }}" data-seat-id="{{ s.id }}"
+      title="Ряд {{ s.row }}, место {{ s.number }}, {{ s.category }}, {{ s.price | price }} — {{ s.status_label }}"
+      aria-label="Ряд {{ s.row }}, место {{ s.number }}, {{ s.status_label }}"{% if s.status != 'free' %} disabled{% endif %}>{{ s.number }}</button>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<h2>Корзина</h2>
+<div id="cart" aria-live="polite"><p>Выберите свободные места на схеме (не более 10).</p></div>
+<script>
+(function () {
+  var root = document.getElementById("seat-map");
+  var eventId = root.dataset.eventId;
+  var key = "easyticket-cart-" + eventId;
+  var cartId = null;
+  try { cartId = sessionStorage.getItem(key); } catch (e) {}
+  var timer = null, secondsLeft = 0;
+
+  function say(text) { document.getElementById("notice").textContent = text || ""; }
+  function api(method, url, body) {
+    return fetch(url, {method: method, headers: {"Content-Type": "application/json"},
+                       body: body ? JSON.stringify(body) : undefined})
+      .then(function (r) { return r.json().then(function (d) { return {ok: r.ok, data: d}; }); });
+  }
+  function fmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
+
+  function drawMap(map) {
+    map.seats.forEach(function (s) {
+      var b = root.querySelector('[data-seat-id="' + s.id + '"]');
+      if (!b) return;
+      var cls = s.mine ? "mine" : s.status;
+      b.className = "seat " + cls;
+      b.disabled = (s.status !== "free" && !s.mine);
+      b.setAttribute("aria-label", "Ряд " + s.row + ", место " + s.number + ", " + (s.mine ? "в вашей корзине" : s.status_label));
+    });
+  }
+  function drawCart(cart) {
+    var box = document.getElementById("cart");
+    box.textContent = "";
+    if (!cart.items.length) {
+      var p = document.createElement("p"); p.textContent = "Выберите свободные места на схеме (не более 10)."; box.appendChild(p);
+      clearInterval(timer); return;
+    }
+    var ul = document.createElement("ul");
+    cart.items.forEach(function (i) {
+      var li = document.createElement("li");
+      li.textContent = "Ряд " + i.row + ", место " + i.number + " (" + i.category + "): " + i.price.toFixed(2) + " BYN ";
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn"; rm.textContent = "Убрать";
+      rm.addEventListener("click", function () { removeSeat(i.seat_id); });
+      li.appendChild(rm); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var tot = document.createElement("p"); tot.textContent = "Итого: " + cart.total.toFixed(2) + " BYN"; box.appendChild(tot);
+    var t = document.createElement("p"); t.id = "timer"; box.appendChild(t);
+    secondsLeft = cart.seconds_left;
+    clearInterval(timer);
+    function tick() {
+      t.textContent = "Бронь действует ещё " + fmt(secondsLeft);
+      if (secondsLeft <= 0) { clearInterval(timer); expired(); }
+      secondsLeft -= 1;
+    }
+    tick(); timer = setInterval(tick, 1000);
+  }
+  function refresh() {
+    var q = cartId ? "?cart_id=" + encodeURIComponent(cartId) : "";
+    return api("GET", "/api/events/" + eventId + "/seats" + q).then(function (r) { if (r.ok) drawMap(r.data); })
+      .then(function () { return cartId ? api("GET", "/api/carts/" + encodeURIComponent(cartId)) : {ok: true, data: {items: []}}; })
+      .then(function (r) { if (r.ok) drawCart(r.data); });
+  }
+  function expired() {
+    say("Время брони истекло, места освобождены. Выберите места заново.");
+    refresh();
+  }
+  function addSeat(id) {
+    say("");
+    api("POST", "/api/reservations", {event_id: Number(eventId), seat_ids: [id], cart_id: cartId}).then(function (r) {
+      if (r.ok) {
+        cartId = r.data.cart_id;
+        try { sessionStorage.setItem(key, cartId); } catch (e) {}
+      } else {
+        say(r.data.detail || "Не удалось забронировать место");
+      }
+      refresh();
+    });
+  }
+  function removeSeat(id) {
+    api("DELETE", "/api/carts/" + encodeURIComponent(cartId) + "/seats/" + id).then(function () { say(""); refresh(); });
+  }
+  root.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-seat-id]");
+    if (!b || b.disabled) return;
+    var id = Number(b.dataset.seatId);
+    if (b.classList.contains("mine")) removeSeat(id); else addSeat(id);
+  });
+  refresh();
+})();
+</script>
+{% else %}
+<ul>
+  {% for s in e.seat_counts %}<li>{{ s.category }}: {{ s.seats }} мест</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
