@@ -1,0 +1,125 @@
+classDiagram
+    direction LR
+    class RestApi {
+        -settings: Settings
+        -db: Database
+        +api_events() Page
+        +api_seats(eventId, cartId) SeatMap
+        +api_reserve(body) Cart
+        +api_cart(cartId) Cart
+        +api_cart_remove(cartId, seatId) Cart
+        +api_login(body) Token
+    }
+    class WebRenderer {
+        +render_catalog(result, genres, query) String
+        +render_event(event, seatMap) String
+    }
+    class CatalogService {
+        +list_events(db, flt, now) Dict
+        +list_genres(db) List
+        +get_event(db, eventId) Dict
+    }
+    class EventFilter {
+        +dateFrom: String
+        +dateTo: String
+        +genre: String
+        +priceMin: Float
+        +priceMax: Float
+        +page: Integer
+        +pageSize: Integer
+    }
+    class ReservationService {
+        +MAX_SEATS: Integer = 10
+        +HOLD_MINUTES: Integer = 10
+        +seat_map(db, eventId, now, cartId) Dict
+        +add_to_cart(db, eventId, seatIds, cartId, now) Dict
+        +remove_from_cart(db, cartId, seatId, now) Dict
+        +get_cart(db, cartId, now) Dict
+        +release_expired(db, now) Integer
+        +new_cart_id()$ String
+    }
+    class ReservationError {
+        +httpStatus: Integer
+    }
+    class EventNotAvailable
+    class SeatUnavailable
+    class CartLimitExceeded
+    class InvalidSeat
+    class CartConflict
+    class AuthService {
+        +login(db, login, password, secret, now) Dict
+        +create_staff(db, login, password, role) Integer
+        +verify_token(token, secret, now) Dict
+        +hash_password(password: String) String
+    }
+    class AuthError
+    class LockedError {
+        +until: DateTime
+    }
+    class OrderService {
+        <<planned, iteration 3>>
+        +createOrder(cartId, email) Order
+        +verify(qrPayload: String) Boolean
+    }
+    class QrService {
+        <<planned, iteration 3>>
+        +generate(ticket: Ticket) Bytes
+    }
+    class MailService {
+        <<planned, iteration 3>>
+        +enqueue(order: Order) void
+    }
+    class EmailSender {
+        <<interface>>
+        +send(to, subject, body) void
+    }
+    class SmtpEmailSender {
+        <<planned, iteration 3>>
+        -host: String
+        -port: Integer
+        +send(to, subject, body) void
+    }
+    class Database {
+        +url: String
+        +dialect: String
+        +integrity_error: Type
+        +transaction() ContextManager
+        +execute(sql, params) Cursor
+        +insert(sql, params) Integer
+        +fetchall(sql, params) List
+        +fetchone(sql, params) Dict
+        +init_schema() void
+        +close() void
+    }
+    class Settings {
+        +databaseUrl: String
+        +secretKey: String
+        +sessionTtlSeconds: Integer
+        +maxFailedLogins: Integer
+        +lockoutMinutes: Integer
+        +require_secret() String
+    }
+
+    RestApi o-- Database : использует
+    RestApi o-- Settings
+    RestApi ..> CatalogService : use
+    RestApi ..> ReservationService : use
+    RestApi ..> AuthService : use
+    RestApi ..> WebRenderer : use
+    CatalogService ..> EventFilter : use
+    CatalogService ..> Database : use
+    ReservationService ..> Database : use
+    AuthService ..> Database : use
+    ReservationError <|-- EventNotAvailable
+    ReservationError <|-- SeatUnavailable
+    ReservationError <|-- CartLimitExceeded
+    ReservationError <|-- InvalidSeat
+    ReservationError <|-- CartConflict
+    ReservationService ..> ReservationError : throws
+    AuthError <|-- LockedError
+    AuthService ..> AuthError : throws
+    OrderService ..> ReservationService : use
+    OrderService ..> QrService : use
+    OrderService ..> MailService : use
+    MailService ..> EmailSender : use
+    EmailSender <|.. SmtpEmailSender

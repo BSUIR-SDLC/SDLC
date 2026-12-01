@@ -1,0 +1,66 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=15, rankdir=LR, splines=true, nodesep=0.35, ranksep=0.9, pad=0.3, label="Диаграмма компонентов EasyTicket (UML 2.5)", labelloc=t];
+  node  [fontname="DejaVu Sans", fontsize=12, style=filled, fillcolor="#FEFECE", color="#A80036"];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#A80036"];
+  User [shape=component, label="«actor»\nБраузер пользователя", fillcolor="#EEEEEE"];
+  subgraph cluster_app {
+    label="«subsystem» EasyTicket (контейнер app)"; style="rounded"; color="#A80036"; fontname="DejaVu Sans";
+    Web [shape=component, label="web\n(web.py, templates)", fillcolor="#FEFECE", style="filled"];
+    Api [shape=component, label="RestApi\n(main.py, FastAPI)", fillcolor="#FEFECE", style="filled"];
+    Catalog [shape=component, label="catalog\n(catalog.py)", fillcolor="#FEFECE", style="filled"];
+    Res [shape=component, label="reservations\n(reservations.py)", fillcolor="#FEFECE", style="filled"];
+    Auth [shape=component, label="auth\n(auth.py)", fillcolor="#FEFECE", style="filled"];
+    Orders [shape=component, label="orders\n«planned, итерация 3»", fillcolor="#EEEEEE", style="filled,dashed"];
+    Qr [shape=component, label="qr\n«planned, итерация 3»", fillcolor="#EEEEEE", style="filled,dashed"];
+    Mail [shape=component, label="mail\n«planned, итерация 3»", fillcolor="#EEEEEE", style="filled,dashed"];
+    Core [shape=component, label="core\n(db.py, config.py)", fillcolor="#FEFECE", style="filled"];
+  }
+  Pg [shape=cylinder, label="PostgreSQL\n(SQLite в тестах)", fillcolor="#EEEEEE"];
+  QrLib [shape=component, label="qrcode\n(библиотека)", fillcolor="#EEEEEE", style="filled"];
+  Smtp [shape=component, label="mock SMTP\n(MailHog)", fillcolor="#EEEEEE", style="filled"];
+  IPages [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IPages", fontsize=11];
+  IRest [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IRest", fontsize=11];
+  ICatalog [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="ICatalog", fontsize=11];
+  IRes [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IReservations", fontsize=11];
+  IAuth [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IAuth", fontsize=11];
+  IOrders [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IOrders", fontsize=11];
+  IQr [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IQr", fontsize=11];
+  IMail [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IMail", fontsize=11];
+  IStorage [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IStorage", fontsize=11];
+  ISql [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="ISql", fontsize=11];
+  ISmtp [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="ISmtp", fontsize=11];
+  IQrLib [shape=circle, label="", width=0.22, fixedsize=true, fillcolor="white", xlabel="IQrLib", fontsize=11];
+  IPages -> Web [arrowhead=none];
+  IRest -> Api [arrowhead=none];
+  ICatalog -> Catalog [arrowhead=none];
+  IRes -> Res [arrowhead=none];
+  IAuth -> Auth [arrowhead=none];
+  IOrders -> Orders [arrowhead=none];
+  IQr -> Qr [arrowhead=none];
+  IMail -> Mail [arrowhead=none];
+  IStorage -> Core [arrowhead=none];
+  ISql -> Pg [arrowhead=none];
+  ISmtp -> Smtp [arrowhead=none];
+  IQrLib -> QrLib [arrowhead=none];
+  User -> IPages [style=dashed, arrowhead=vee];
+  User -> IRest [style=dashed, arrowhead=vee];
+  Api -> ICatalog [style=dashed, arrowhead=vee];
+  Api -> IRes [style=dashed, arrowhead=vee];
+  Api -> IAuth [style=dashed, arrowhead=vee];
+  Api -> IOrders [style=dashed, arrowhead=vee];
+  Api -> IPages [style=dashed, arrowhead=vee];
+  Orders -> IRes [style=dashed, arrowhead=vee];
+  Orders -> IQr [style=dashed, arrowhead=vee];
+  Orders -> IMail [style=dashed, arrowhead=vee];
+  Qr -> IQrLib [style=dashed, arrowhead=vee];
+  Mail -> ISmtp [style=dashed, arrowhead=vee];
+  Catalog -> IStorage [style=dashed, arrowhead=vee];
+  Res -> IStorage [style=dashed, arrowhead=vee];
+  Auth -> IStorage [style=dashed, arrowhead=vee];
+  Orders -> IStorage [style=dashed, arrowhead=vee];
+  Mail -> IStorage [style=dashed, arrowhead=vee];
+  Core -> ISql [style=dashed, arrowhead=vee];
+  subgraph cluster_legend { label="Обозначения"; style="rounded"; color="#888888"; fontname="DejaVu Sans";
+    l1 [shape=plaintext, style="", label="сплошная линия с кружком — предоставляемый интерфейс\nпунктир со стрелкой к кружку — требуемый интерфейс\nпунктирный контур — запланировано; серый фон — внешний элемент"];
+  }
+}

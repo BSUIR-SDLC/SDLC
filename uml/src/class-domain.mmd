@@ -1,0 +1,100 @@
+classDiagram
+    direction LR
+    class Hall {
+        -id: Integer
+        -name: String
+    }
+    class Seat {
+        -id: Integer
+        -rowLabel: String
+        -number: Integer
+        -category: String
+    }
+    class Event {
+        -id: Integer
+        -title: String
+        -genre: String
+        -description: String
+        -venue: String
+        -startsAt: DateTime
+        -status: EventStatus
+    }
+    class EventPrice {
+        -category: String
+        -priceByn: Decimal
+    }
+    class SeatHold {
+        -id: Integer
+        -cartId: String
+        -expiresAt: DateTime
+        -status: HoldStatus
+        +isExpired(now: DateTime) Boolean
+    }
+    class Order {
+        -id: Integer
+        -orderNo: String
+        -email: String
+        -createdAt: DateTime
+        -status: String
+    }
+    class Ticket {
+        -id: Integer
+        -qrPayload: String
+        -usedAt: DateTime
+        -refundedAt: DateTime
+        +state() TicketState
+    }
+    class OutboxMessage {
+        -id: Integer
+        -toEmail: String
+        -attempts: Integer
+        -nextTryAt: DateTime
+        -status: String
+    }
+    class StaffUser {
+        -id: Integer
+        -login: String
+        -passwordHash: String
+        -failedAttempts: Integer
+        -lockedUntil: DateTime
+        +verifyPassword(password: String) Boolean
+    }
+    class Administrator {
+        +manageEvents() void
+        +cancelHold(holdId: Integer) void
+    }
+    class Controller {
+        +verifyTicket(payload: String) Boolean
+    }
+    class EventStatus {
+        <<enumeration>>
+        draft
+        active
+        ended
+    }
+    class HoldStatus {
+        <<enumeration>>
+        active
+        sold
+    }
+    class TicketState {
+        <<enumeration>>
+        issued
+        used
+        refunded
+    }
+
+    Hall "1" *-- "1..*" Seat : состоит из
+    Event "1" *-- "1..*" EventPrice : цены по категориям
+    Event "0..*" --> "1" Hall : проходит в
+    SeatHold "0..*" --> "1" Event : для мероприятия
+    SeatHold "0..1" --> "1" Seat : закрепляет
+    Order "0..*" --> "1" Event : на мероприятие
+    Order "1" *-- "1..10" Ticket : содержит
+    Ticket "0..1" --> "1" Seat : место
+    Order "1" o-- "0..*" OutboxMessage : уведомления
+    StaffUser <|-- Administrator
+    StaffUser <|-- Controller
+    Event ..> EventStatus
+    SeatHold ..> HoldStatus
+    Ticket ..> TicketState

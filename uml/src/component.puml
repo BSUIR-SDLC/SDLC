@@ -1,0 +1,67 @@
+@startuml component-easyticket
+title Диаграмма компонентов EasyTicket (UML 2.5)
+skinparam componentStyle uml2
+left to right direction
+
+actor "Пользователь\n(браузер)" as User
+
+package "<<subsystem>> EasyTicket (контейнер app)" {
+  component "web\n(web.py, templates)" as Web
+  component "RestApi\n(main.py, FastAPI)" as Api
+  component "catalog\n(catalog.py)" as Catalog
+  component "reservations\n(reservations.py)" as Res
+  component "auth\n(auth.py)" as Auth
+  component "orders\n<<planned, итерация 3>>" as Orders
+  component "qr\n<<planned, итерация 3>>" as Qr
+  component "mail\n<<planned, итерация 3>>" as Mail
+  component "core\n(db.py, config.py)" as Core
+}
+database "PostgreSQL\n(SQLite в тестах)" as Pg
+component "qrcode\n(библиотека)" as QrLib
+component "mock SMTP\n(MailHog)" as Smtp
+
+interface "IPages\n(HTML)" as IPages
+interface "IRest\n(JSON/REST)" as IRest
+interface ICatalog
+interface IReservations
+interface IAuth
+interface IOrders
+interface IQr
+interface IMail
+interface IStorage
+interface ISql
+interface ISmtp
+interface IQrLib
+
+Web -- IPages
+Api -- IRest
+Catalog -- ICatalog
+Res -- IReservations
+Auth -- IAuth
+Orders -- IOrders
+Qr -- IQr
+Mail -- IMail
+Core -- IStorage
+Pg -- ISql
+Smtp -- ISmtp
+QrLib -- IQrLib
+
+User ..> IPages
+User ..> IRest
+Api ..> ICatalog
+Api ..> IReservations
+Api ..> IAuth
+Api ..> IOrders
+Api ..> IPages : <<delegate>>
+Orders ..> IReservations
+Orders ..> IQr
+Orders ..> IMail
+Qr ..> IQrLib
+Mail ..> ISmtp
+Catalog ..> IStorage
+Res ..> IStorage
+Auth ..> IStorage
+Orders ..> IStorage
+Mail ..> IStorage
+Core ..> ISql
+@enduml

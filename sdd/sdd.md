@@ -2,13 +2,13 @@
 
 Для системы бронирования билетов «EasyTicket»
 
-Версия 0.3
+Версия 0.4
 
-Подготовил(а) Питковский В.В.
+Подготовил Питковский В.В.
 
 БГУИР, группа 439401
 
-12.11.2026
+27.11.2026
 
 ## Оглавление
 
@@ -34,6 +34,7 @@
 | Питковский В.В. | 01.11.2026 | Первоначальная версия на основе согласованного SRS | 0.1 |
 | Питковский В.В. | 07.11.2026 | Добавлена функция REQ-FUNC-015 (возврат билета), обновлена трассировка | 0.2 |
 | Питковский В.В. | 12.11.2026 | Добавлены UML-представления: варианты использования, активность, состояния, последовательность (DV-013…DV-016) | 0.3 |
+| Питковский В.В. | 27.11.2026 | Добавлены UML-представления статической структуры: классы, компоненты, развёртывание (DV-017…DV-019); уточнены DV-004, DV-005, DV-007, DV-009 по реализации итерации 2 (схема зала, корзина, бронь) | 0.4 |
 
 ---
 
@@ -74,8 +75,8 @@ SDD объясняет, **КАК** будет реализована систе�
 |--------|-----|--------------|
 | Спецификация требований к ПО «EasyTicket», версия 0.1 | Нормативная | `srs/srs.md` |
 | Модель системы SysML v2 | Справочная | `srs/model/easyticket.sysml` |
-| Протоколы архитектурных решений ADR-0001 … ADR-0006 | Нормативная | `adr/` |
-| UML-модели | Нормативная | `docs/use-cases.md`, `docs/uml.md`, `uml/` |
+| Протоколы архитектурных решений ADR-0001 … ADR-0007 | Нормативная | `adr/` |
+| UML-модели | Нормативная | `docs/use-cases.md`, `docs/uml.md`, `docs/structure.md`, `uml/` |
 | Глоссарий и дополнительные спецификации | Нормативная | `docs/glossary.md`, `docs/supplementary-spec.md` |
 | План реализации по итерациям | Нормативная | `sdd/plan.md` |
 | ISO/IEC/IEEE 42010. Architecture description | Справочная | Стандарт |
@@ -122,6 +123,9 @@ SDD объясняет, **КАК** будет реализована систе�
 | Варианты использования (UML) | Выбрана | Требования с точки зрения пользователей | UML use-case (`docs/use-cases.md`) |
 | Активность (UML) | Выбрана | Сценарий покупки | UML activity (`docs/uml.md`) |
 | Развёртывание | Выбрана | Docker Compose | Таблица узлов |
+| Классы (UML) | Выбрана | Типы системы, атрибуты, операции и связи | UML class (`docs/structure.md`) |
+| Компоненты (UML) | Выбрана | Модули, интерфейсы и зависимости | UML component (`docs/structure.md`) |
+| Развёртывание (UML) | Выбрана | Узлы, артефакты и каналы связи | UML deployment (`docs/structure.md`) |
 | Ресурсы | Выбрана | Лимиты и узкие места | Таблица |
 
 ---
@@ -161,7 +165,7 @@ SDD объясняет, **КАК** будет реализована систе�
 - **ID**: DV-003-logical
 - **Title**: Логическая модель
 - **Viewpoint**: Логическое представление
-- **Representation**: Основные сущности: `Event`, `Hall`, `Seat`, `SeatHold` (бронь места), `Order`, `Ticket`, `StaffUser`, `OutboxMessage`. Сервисы: `CatalogService`, `ReservationService`, `OrderService`, `QrService`, `MailService`, `AdminService` (соответствуют частям модели SysML v2). Слой доступа к данным отделён от бизнес-логики интерфейсами репозиториев.
+- **Representation**: Основные сущности: `Event`, `Hall`, `Seat`, `SeatHold` (бронь места), `Order`, `Ticket`, `StaffUser`, `OutboxMessage`. Сервисы: `CatalogService`, `ReservationService`, `OrderService`, `QrService`, `MailService`, `AdminService` (соответствуют частям модели SysML v2). Слой доступа к данным отделён от бизнес-логики интерфейсами репозиториев. Диаграммы классов: DV-017.
 - **More Information**: SysML v2: `EasyTicketSystem`, `item def Seat`, `Reservation`, `Order`, `Ticket`.
 
 ### DV-004-information
@@ -177,7 +181,7 @@ SDD объясняет, **КАК** будет реализована систе�
 | `seats` | id, hall_id, row, number, category | UNIQUE (hall_id, row, number) |
 | `events` | id, hall_id, title, genre, starts_at, status | status ∈ {draft, active, ended} |
 | `event_prices` | event_id, category, price_byn | PK (event_id, category) |
-| `seat_holds` | id, event_id, seat_id, cart_id, expires_at, status | UNIQUE (event_id, seat_id) WHERE status = 'active' |
+| `seat_holds` | id, event_id, seat_id, cart_id, expires_at, status | UNIQUE (event_id, seat_id); status ∈ {active, sold}; просроченные брони (`active`, `expires_at` ≤ now) удаляются, поэтому уникальность действует только для действующих броней и проданных мест |
 | `orders` | id, order_no, email, event_id, created_at, status | order_no UNIQUE |
 | `tickets` | id, order_id, seat_id, qr_payload, used_at, refunded_at | used_at NULL — билет не использован; refunded_at задаётся при возврате |
 | `staff_users` | id, login, password_hash, role | role ∈ {admin, controller} |
@@ -191,7 +195,7 @@ SDD объясняет, **КАК** будет реализована систе�
 - **ID**: DV-005-interface
 - **Title**: Внешний REST-интерфейс
 - **Viewpoint**: Интерфейс
-- **Representation**: Формат JSON, версия `v1`, описание в OpenAPI (Swagger UI). Методы перечислены в SRS 3.1.3: `GET /api/events`, `GET /api/events/{id}/seats`, `POST /api/reservations`, `POST /api/orders`, `POST /api/orders/{id}/pay`, `GET /api/orders/{id}/tickets`, `POST /api/tickets/verify`, `POST /api/admin/login`, `/api/admin/events`, `GET /api/admin/stats`, `DELETE /api/admin/reservations/{id}`. Ошибки: 400 (неверные данные), 401/403 (доступ), 404, 409 (место занято или бронь истекла), 422.
+- **Representation**: Формат JSON, версия `v1`, описание в OpenAPI (Swagger UI). Методы перечислены в SRS 3.1.3: `GET /api/events`, `GET /api/events/{id}/seats`, `POST /api/reservations`, `POST /api/orders`, `POST /api/orders/{id}/pay`, `GET /api/orders/{id}/tickets`, `POST /api/tickets/verify`, `POST /api/admin/login`, `/api/admin/events`, `GET /api/admin/stats`, `DELETE /api/admin/reservations/{id}`. Реализованы в итерации 2: `GET /api/events/{id}/seats` (схема зала со статусами; необязательный `cart_id` помечает свои места), `POST /api/reservations` (`{"event_id": 1, "seat_ids": [10, 11], "cart_id": null}` → 201, корзина и `cart_id`), `GET /api/carts/{cart_id}` (состав, сумма, `seconds_left`), `DELETE /api/carts/{cart_id}/seats/{seat_id}`. Идентификаторы мероприятий и мест — целые числа БД. Ошибки: 400 (неверные данные), 401/403 (доступ), 404, 409 (место занято или бронь истекла), 422.
 - **More Information**: REQ-MAINT-002; ADR-0001.
 
 ### DV-006-interaction
@@ -215,13 +219,17 @@ SDD объясняет, **КАК** будет реализована систе�
 - **Viewpoint**: Алгоритм
 - **Representation**:
   ```
-  reserve(event_id, seat_ids, cart_id):
+  add_to_cart(event_id, seat_ids, cart_id):
+      проверить: мероприятие активно и не началось; места принадлежат залу мероприятия
       BEGIN
-      DELETE FROM seat_holds WHERE status='active' AND expires_at < now()   -- ленивая очистка
-      for seat in seat_ids:
-          INSERT INTO seat_holds(event_id, seat_id, cart_id, expires_at=now()+10min, status='active')
-          -- UNIQUE (event_id, seat_id) WHERE status='active' => второй INSERT даёт конфликт
-          -- при конфликте: ROLLBACK, вернуть 409
+      DELETE FROM seat_holds WHERE status='active' AND expires_at <= now()   -- ленивая очистка
+      если в корзине есть места другого мероприятия: ROLLBACK, ошибка 409
+      если мест в корзине + новых > 10: ROLLBACK, ошибка 422
+      expires_at = expires_at существующей корзины, иначе now()+10min        -- общий срок брони корзины
+      for seat in новые места:
+          INSERT INTO seat_holds(event_id, seat_id, cart_id, expires_at, status='active')
+          -- UNIQUE (event_id, seat_id): второй INSERT того же места даёт нарушение целостности
+          -- при нарушении: ROLLBACK (не бронируется ни одно место), вернуть 409
       COMMIT
   sign(payload):    signature = HMAC_SHA256(secret_key, canonical_json(payload))
   verify(qr):       пересчитать подпись; сравнить за постоянное время; проверить tickets.used_at IS NULL;
@@ -252,7 +260,7 @@ SDD объясняет, **КАК** будет реализована систе�
 - **ID**: DV-009-concurrency
 - **Title**: Параллельные запросы к одному месту
 - **Viewpoint**: Параллелизм
-- **Representation**: Защита от двойной продажи выполняется на уровне базы данных: частичный уникальный индекс по `(event_id, seat_id)` для активных броней и транзакции уровня READ COMMITTED. Два одновременных запроса на одно место приводят к успешной вставке одной строки и к конфликту для второй (ответ 409). Освобождение просроченных броней выполняется лениво при каждом запросе схемы зала и фоновой задачей раз в минуту. Проверка билета использует условное обновление `used_at IS NULL`.
+- **Representation**: Защита от двойной продажи выполняется на уровне базы данных: ограничение `UNIQUE (event_id, seat_id)` в `seat_holds`, просроченные брони удаляются перед вставкой, операция бронирования атомарна (транзакция, откат при любом конфликте). Два одновременных запроса на одно место приводят к успешной вставке одной строки и к конфликту для второй (ответ 409). Освобождение просроченных броней выполняется лениво при каждом запросе схемы зала и корзины; функция `release_expired` реализована в итерации 2, её периодический запуск раз в минуту не входил в итерацию 2. Проверка билета использует условное обновление `used_at IS NULL`.
 - **More Information**: REQ-FUNC-005, REQ-SEC-006, REQ-REL-003; ADR-0002.
 
 ### DV-010-patterns
@@ -284,7 +292,7 @@ SDD объясняет, **КАК** будет реализована систе�
 | `smtp` | mock SMTP (например, MailHog) и веб-интерфейс просмотра писем | 1025, 8025 |
 
   Конфигурация (ключ подписи QR, строка подключения к БД, параметры SMTP) — переменные окружения.
-- **More Information**: REQ-INST-001, REQ-PORT-001, REQ-DIST-001.
+- **More Information**: REQ-INST-001, REQ-PORT-001, REQ-DIST-001. UML-диаграмма развёртывания: DV-019.
 
 ### DV-012-resources
 
@@ -326,6 +334,30 @@ SDD объясняет, **КАК** будет реализована систе�
 - **Representation**: Диаграммы `uml/sequence-purchase.png` (покупатель, WebUI, RestApi, ReservationService, OrderService, QrService, OutboxWorker, SMTP; фрагмент `alt` для истёкшей брони) и `uml/sequence-verify.png` (контролёр, WebUI, RestApi, OrderService, PostgreSQL; условное обновление `used_at IS NULL`). Сообщения соответствуют методам REST API (SRS 3.1.3).
 - **More Information**: DV-006, DV-007, DV-009; UC-03…UC-05, UC-08; REQ-FUNC-005…008, 010.
 
+### DV-017-class-diagrams
+
+- **ID**: DV-017-class-diagrams
+- **Title**: Диаграммы классов
+- **Viewpoint**: Классы (UML)
+- **Representation**: Две диаграммы (`uml/class-domain.png`, `uml/class-services.png`; текст Mermaid — `uml/src/class-domain.mmd`, `uml/src/class-services.mmd`). Предметная область: `Hall`, `Seat`, `Event`, `EventPrice`, `SeatHold`, `Order`, `Ticket`, `OutboxMessage`, `StaffUser` с наследниками `Administrator` и `Controller`, перечисления `EventStatus`, `HoldStatus`, `TicketState`; связи: композиция (`Hall`–`Seat`, `Order`–`Ticket`), ассоциации с кратностью, агрегация (`Order`–`OutboxMessage`), обобщение. Сервисный слой: `RestApi`, `WebRenderer`, `CatalogService`, `ReservationService`, `AuthService`, `Database`, `Settings`, иерархии исключений `ReservationError` и `AuthError`, интерфейс `EmailSender` и его реализация `SmtpEmailSender` (итерация 3), планируемые `OrderService`, `QrService`, `MailService`. Операции сервисов получены из сообщений диаграмм последовательности (DV-016).
+- **More Information**: DV-003, DV-004, DV-010; `docs/structure.md`, разделы 1–2; ADR-0007; REQ-FUNC-001…005, 011.
+
+### DV-018-component-diagram
+
+- **ID**: DV-018-component-diagram
+- **Title**: Диаграмма компонентов
+- **Viewpoint**: Компоненты (UML)
+- **Representation**: Диаграмма `uml/component.png` (текст — `uml/src/component.puml`). Подсистема «EasyTicket» содержит компоненты `web`, `RestApi`, `catalog`, `reservations`, `auth`, `core` (реализованы) и `orders`, `qr`, `mail` (итерация 3). Предоставляемые интерфейсы: `IPages`, `IRest`, `ICatalog`, `IReservations`, `IAuth`, `IStorage` (и планируемые `IOrders`, `IQr`, `IMail`); внешние компоненты: PostgreSQL (`ISql`), библиотека `qrcode` (`IQrLib`), mock SMTP (`ISmtp`). Зависимости направлены сверху вниз: браузер → `RestApi` → сервисы → `core` → БД.
+- **More Information**: DV-002, DV-010; `docs/structure.md`, раздел 3; ADR-0001, ADR-0007; REQ-INT-001…006, REQ-MAINT-002.
+
+### DV-019-deployment-diagram
+
+- **ID**: DV-019-deployment-diagram
+- **Title**: Диаграмма развёртывания (UML)
+- **Viewpoint**: Развёртывание (UML)
+- **Representation**: Диаграмма `uml/deployment.png` (текст — `uml/src/deployment.puml`): устройство пользователя с браузером; хост Docker Compose с узлами-контейнерами `app` (python:3.12-slim, порт 8000; артефакты — пакет `src/easyticket/`, `requirements.txt`; манифестация компонента «EasyTicket»), `db` (postgres:16, порт 5432) и `smtp` (mailhog/mailhog, порты 1025 и 8025). Линии связи: HTTP 8000 (браузер — `app`), TCP 5432 (`app` — `db`), SMTP 1025 (`app` — `smtp`), HTTP 8025 (просмотр писем, только разработка). Конфигурация передаётся переменными окружения.
+- **More Information**: DV-011; `docs/structure.md`, раздел 4; `docker-compose.yml`, `Dockerfile`; ADR-0007; REQ-INST-001, REQ-PORT-001, REQ-DIST-001.
+
 ---
 
 ## 4. Решения {#4-decisions}
@@ -338,6 +370,7 @@ SDD объясняет, **КАК** будет реализована систе�
 | ADR-0004 | Отправка писем через таблицу outbox с повторами | proposed | `adr/0004-email-delivery.md` |
 | ADR-0005 | Серверные шаблоны с лёгким JS для схемы зала | proposed | `adr/0005-web-ui-approach.md` |
 | ADR-0006 | Моделирование динамического поведения на UML в текстовом виде | proposed | `adr/0006-uml-modeling.md` |
+| ADR-0007 | Моделирование статической структуры на UML: классы, компоненты, развёртывание | proposed | `adr/0007-static-structure-modeling.md` |
 
 ---
 
@@ -356,5 +389,6 @@ SDD объясняет, **КАК** будет реализована систе�
 | REQ-FUNC-012, 015 | DV-004, 005, 008 | 4 |
 | REQ-FUNC-013 | DV-004, 005 | 5 |
 | REQ-PERF, REQ-SEC, REQ-REL (проверка) | DV-009, 012 | 5 |
+| Структура: классы, компоненты, развёртывание (UML) | DV-017, 018, 019 | ЛР6 |
 
 Итерации указаны по плану версии 3 (`sdd/plan.md`, раздел 6).

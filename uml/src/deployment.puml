@@ -1,0 +1,27 @@
+@startuml deployment-easyticket
+title Диаграмма развёртывания EasyTicket (Docker Compose)
+node "Устройство пользователя\n<<device>>" as Dev {
+  node "Браузер\n<<execution environment>>" as Browser {
+    artifact "event.html + JS\n(схема зала, корзина)" as Page
+  }
+}
+node "Хост Docker Compose\n<<device>>" as Host {
+  node "app\n<<container, python:3.12-slim>>" as App {
+    artifact "easyticket\n<<package>>\nsrc/easyticket/" as Pkg
+    artifact "requirements.txt\n(fastapi, uvicorn, jinja2, psycopg2)" as Req
+    component "EasyTicket" as Comp
+  }
+  node "db\n<<container, postgres:16>>" as Db {
+    database "easyticket" as DbArt
+  }
+  node "smtp\n<<container, mailhog/mailhog>>" as Mail {
+    artifact "MailHog" as Mh
+  }
+}
+Pkg ..> Comp : <<manifest>>
+Browser -- App : HTTP :8000\n(HTTPS на продуктивном хосте)
+App -- Db : TCP :5432\nDATABASE_URL (psycopg2)
+App -- Mail : SMTP :1025
+Browser -- Mail : HTTP :8025\n(просмотр писем, только разработка)
+note bottom of App : SECRET_KEY, ADMIN_PASSWORD, DATABASE_URL\nзадаются переменными окружения
+@enduml
