@@ -1,0 +1,29 @@
+@startuml sequence-get-rating
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+title Получение рейтинга по ID через API
+actor "Модуль платформы" as Mod
+participant "REST API" as API
+participant ":RatingRepository" as Repo
+database "PostgreSQL" as DB
+Mod -> API : GET /api/v1/users/{id}/rating (ключ API)
+activate API
+API -> API : проверить ключ
+alt ключ неверный
+  API --> Mod : 401 Unauthorized
+else ключ верный
+  API -> Repo : findRating(userId)
+  activate Repo
+  Repo -> DB : SELECT rating
+  Repo --> API : rating | null
+  deactivate Repo
+  alt пользователь не найден
+    API --> Mod : 404 Not Found
+  else найден
+    API --> Mod : 200 {rating, reviewsCount, updatedAt}
+  end
+end
+deactivate API
+@enduml

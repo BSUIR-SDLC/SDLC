@@ -1,0 +1,43 @@
+@startuml usecase
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+left to right direction
+actor "Покупатель" as Buyer
+actor "Исполнитель" as Seller
+actor "Модератор" as Mod
+actor "Время" as Time
+actor "Модуль платформы" as Module <<система>>
+actor "Платформа" as Platform <<система>>
+actor "SMTP-сервер" as Smtp <<система>>
+rectangle "RepuTrust" {
+  usecase "UC-1\nОставить отзыв" as UC1
+  usecase "UC-2\nПросмотреть рейтинг\nи историю отзывов" as UC2
+  usecase "UC-3\nОткрыть спор" as UC3
+  usecase "UC-4\nРассмотреть спор" as UC4
+  usecase "UC-5\nПолучить рейтинг\nпо ID через API" as UC5
+  usecase "UC-6\nПересчитать рейтинги\nпо расписанию" as UC6
+  usecase "UC-7\nОтправить уведомление" as UC7
+  usecase "UC-8\nЗапросить доп. материалы\n(релиз 2)" as UC8
+  usecase "Проверить сделку" as UCV
+  usecase "Пересчитать рейтинг" as UCR
+}
+Buyer --> UC1
+Buyer --> UC2
+Buyer --> UC3
+Seller --> UC2
+Seller --> UC3
+Mod --> UC4
+Module --> UC5
+Time --> UC6
+UC1 ..> UCV : <<include>>
+UC1 ..> UCR : <<include>>
+UC1 ..> UC7 : <<include>>
+UC4 ..> UCR : <<include>>
+UC4 ..> UC7 : <<include>>
+UC6 ..> UCR : <<include>>
+UC8 .up.> UC4 : <<extend>>
+UCV --> Platform
+UC7 --> Smtp
+@enduml

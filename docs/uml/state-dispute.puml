@@ -1,0 +1,27 @@
+@startuml state-dispute
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+title Состояния спора
+state "Открыт" as Open
+state "На рассмотрении" as InReview
+state "Решён" as Resolved
+state "Отклонён" as Rejected
+[*] --> Open : открыть спор
+Open --> InReview : модератор взял спор
+InReview --> Resolved : решение «скрыть отзыв»
+InReview --> Rejected : решение «оставить отзыв»
+Resolved --> [*]
+Rejected --> [*]
+Open : entry / установить срок (5 раб. дней)
+Open : entry / уведомить модератора
+InReview : do / изучение материалов
+Resolved : entry / скрыть отзыв
+Resolved : entry / пересчитать рейтинг
+Rejected : entry / снять отметку «Оспаривается»
+note right of InReview
+  Релиз 2: переход в «Ожидание материалов»
+  и обратно (запрос доп. материалов)
+end note
+@enduml

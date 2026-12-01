@@ -1,0 +1,19 @@
+@startuml state-review
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam roundcorner 10
+title Состояния отзыва
+state "Активен" as Active
+state "Оспаривается" as Disputed
+state "Скрыт" as Hidden
+[*] --> Active : отзыв принят
+Active --> Active : автор изменил отзыв / сохранить версию
+Active --> Disputed : спор открыт
+Disputed --> Active : спор отклонён
+Disputed --> Hidden : спор решён
+Active : учитывается в рейтинге
+Disputed : учитывается в рейтинге (до решения)
+Hidden : не учитывается в рейтинге
+Hidden --> [*]
+@enduml
