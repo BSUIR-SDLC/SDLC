@@ -5,7 +5,7 @@
  * PNG-изображения строятся скриптом srs/tools/sysml2png.py.
  */
 
-/** Экран 1. Разблокировка PIN-кодом (REQ-SEC-001). */
+/** Экран 1. Разблокировка PIN-кодом (REQ-SEC-001, REQ-SEC-004). */
 package UnlockMockup {
     private import UiKit::*;
 
@@ -26,6 +26,9 @@ package UnlockMockup {
                 part unlock : Button {
                     attribute :>> text = "Разблокировать";
                     attribute :>> primary = true;
+                }
+                part forgot : Link {
+                    attribute :>> text = "Забыли PIN-код?";
                 }
                 part error : Label {
                     attribute :>> text = "Неверный PIN-код. Осталось попыток: 3";
@@ -85,6 +88,10 @@ package DashboardMockup {
                     attribute :>> text = "24,33 BYN";
                     attribute :>> tone = Tone::positive;
                 }
+            }
+            part perDayNote : Label {
+                attribute :>> text = "Остаток общего лимита 413,60 BYN ÷ 17 дн. (с 14.11 по 30.11)";
+                attribute :>> style = TextStyle::muted;
             }
             part charts : Row {
                 part byCategory : Panel {
@@ -200,7 +207,7 @@ package TransactionsMockup {
                 part r2 : TableRow { attribute :>> cells = ("13.11.2026", "Расход", "Транспорт", "Проездной на неделю", "−14,00 BYN", "Карта", "Изменить · Удалить"); }
                 part r3 : TableRow { attribute :>> cells = ("13.11.2026", "Расход", "Развлечения", "Кино", "−18,50 BYN", "Наличные", "Изменить · Удалить"); }
                 part r4 : TableRow { attribute :>> cells = ("12.11.2026", "Доход", "Подработка", "Проект для заказчика", "+350,00 BYN", "Карта", "Изменить · Удалить"); }
-                part r5 : TableRow { attribute :>> cells = ("11.11.2026", "Расход", "Связь", "Тариф мобильной связи", "−24,95 BYN", "Карта", "Изменить · Удалить"); }
+                part r5 : TableRow { attribute :>> cells = ("11.11.2026", "Расход", "Связь", "Тариф мобильной связи · авто", "−24,95 BYN", "Карта", "Изменить · Удалить"); }
                 part r6 : TableRow { attribute :>> cells = ("10.11.2026", "Перевод", "–", "На накопительный счёт", "100,00 BYN", "Карта → Накопит.", "Изменить · Удалить"); }
                 part r7 : TableRow { attribute :>> cells = ("09.11.2026", "Расход", "Здоровье", "Аптека", "−23,00 BYN", "Наличные", "Изменить · Удалить"); }
                 part r8 : TableRow { attribute :>> cells = ("05.11.2026", "Доход", "Стипендия", "Стипендия за ноябрь", "+180,00 BYN", "Карта", "Изменить · Удалить"); }
@@ -372,6 +379,10 @@ package LimitsMockup {
                     part u7 : ProgressBar { attribute :>> text = "Одежда – 37 %"; attribute :>> value = 37; }
                 }
             }
+            part note : Label {
+                attribute :>> text = "Потрачено – расходы категории в базовой валюте за бюджетный период; переводы между счетами не учитываются.";
+                attribute :>> style = TextStyle::muted;
+            }
         }
     }
 }
@@ -438,7 +449,7 @@ package AnalyticsMockup {
     }
 }
 
-/** Экран 7. Настройки (REQ-FUNC-017, REQ-FUNC-018, REQ-FUNC-021, REQ-SEC-001). */
+/** Экран 7. Настройки (REQ-FUNC-017, REQ-FUNC-018, REQ-FUNC-021, REQ-SEC-001, REQ-SEC-003, REQ-SEC-004). */
 package SettingsMockup {
     private import UiKit::*;
 
@@ -480,11 +491,23 @@ package SettingsMockup {
                     part changePin : Button {
                         attribute :>> text = "Сменить PIN-код";
                     }
+                    part pinNote : Label {
+                        attribute :>> text = "PIN-код защищает вход в приложение; файл данных не шифруется.";
+                        attribute :>> style = TextStyle::muted;
+                    }
+                    part resetNote : Label {
+                        attribute :>> text = "Если PIN-код забыт, доступ восстанавливается из резервной копии или сбросом с удалением данных.";
+                        attribute :>> style = TextStyle::muted;
+                    }
                 }
             }
             part bottom : Row {
                 part data : Panel {
                     attribute :>> text = "Данные";
+                    part backupPassword : PasswordField {
+                        attribute :>> label = "Пароль резервной копии";
+                        attribute :>> text = "••••••••";
+                    }
                     part backup : Button {
                         attribute :>> text = "Создать резервную копию";
                     }
