@@ -25,8 +25,12 @@ def render_catalog(result: dict, genres: list, query: dict) -> str:
     return env.get_template("catalog.html").render(result=result, genres=genres, q=query)
 
 
-def render_event(event: dict) -> str:
+def render_event(event: dict, seat_map: dict = None) -> str:
+    """Страница мероприятия; схема зала формируется на сервере (видна и без JS), выбор мест — лёгкий JS (ADR-0005)."""
     env = _env()
     env.filters["dt"] = _fmt_dt
     env.filters["price"] = _fmt_price
-    return env.get_template("event.html").render(e=event)
+    rows = {}
+    for seat in (seat_map or {}).get("seats", []):
+        rows.setdefault(seat["row"], []).append(seat)
+    return env.get_template("event.html").render(e=event, seat_map=seat_map, rows=rows)

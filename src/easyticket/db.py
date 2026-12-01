@@ -13,12 +13,14 @@ class Database:
             self._conn = sqlite3.connect(path, check_same_thread=False)
             self._conn.row_factory = sqlite3.Row
             self._conn.execute("PRAGMA foreign_keys = ON")
+            self.integrity_error = sqlite3.IntegrityError
         elif url.startswith("postgresql://"):
             import psycopg2  # импорт отложен: нужен только для PostgreSQL
             import psycopg2.extras
             self.dialect = "postgresql"
             self._conn = psycopg2.connect(url)
             self._extras = psycopg2.extras
+            self.integrity_error = psycopg2.IntegrityError
         else:
             raise ValueError("Неподдерживаемый DATABASE_URL: " + url)
 

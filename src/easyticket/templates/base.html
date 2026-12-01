@@ -16,6 +16,16 @@
     label { display: flex; flex-direction: column; font-size: 14px; }
     .btn { background: #0b4fd6; color: #fff; border: 0; border-radius: 6px; padding: 8px 12px; text-decoration: none; cursor: pointer; }
     nav.pages a, nav.pages span { margin-right: 8px; }
+    .legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+    .seat-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 4px; }
+    .row-label { width: 56px; font-size: 12px; }
+    button.seat { min-width: 32px; height: 32px; border: 1px solid #555; border-radius: 4px; font-size: 12px; cursor: pointer; }
+    .seat.free { background: #c8f0c8; }
+    .seat.reserved { background: #fff2a8; cursor: not-allowed; }
+    .seat.sold { background: #d0d0d0; color: #555; cursor: not-allowed; }
+    .seat.mine { background: #7fb1ff; border-width: 2px; }
+    span.seat { display: inline-block; width: 18px; text-align: center; border: 1px solid #555; border-radius: 3px; }
+    #notice { color: #a00; min-height: 1.2em; }
   </style>
 </head>
 <body>

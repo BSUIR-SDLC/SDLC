@@ -1,4 +1,4 @@
--- Схема БД итерации 1 (SDD DV-004). {ID} заменяется на тип первичного ключа диалекта.
+-- Схема БД итераций 1-2 (SDD DV-004). {ID} заменяется на тип первичного ключа диалекта.
 CREATE TABLE IF NOT EXISTS halls (
     id {ID},
     name TEXT NOT NULL
@@ -37,3 +37,14 @@ CREATE TABLE IF NOT EXISTS staff_users (
     failed_attempts INTEGER NOT NULL DEFAULT 0,
     locked_until TEXT
 );
+CREATE TABLE IF NOT EXISTS seat_holds (
+    id {ID},
+    event_id INTEGER NOT NULL REFERENCES events(id),
+    seat_id INTEGER NOT NULL REFERENCES seats(id),
+    cart_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'sold')),
+    UNIQUE (event_id, seat_id)
+);
+CREATE INDEX IF NOT EXISTS idx_seat_holds_cart ON seat_holds (cart_id);
+CREATE INDEX IF NOT EXISTS idx_seat_holds_expires ON seat_holds (expires_at);

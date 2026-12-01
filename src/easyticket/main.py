@@ -6,7 +6,7 @@ from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from . import auth, catalog, web
+from . import auth, catalog, reservations, web
 from .config import Settings
 from .db import Database
 
@@ -16,11 +16,17 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ReserveRequest(BaseModel):
+    event_id: int
+    seat_ids: list[int]
+    cart_id: Optional[str] = None
+
+
 def create_app(db: Optional[Database] = None, settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or Settings()
     db = db or Database(settings.database_url)
     db.init_schema()
-    app = FastAPI(title="EasyTicket API", version="0.1.0")
+    app = FastAPI(title="EasyTicket API", version="0.2.0")
 
     def now() -> datetime:
         return catalog.utc_now()
@@ -53,6 +59,28 @@ def create_app(db: Optional[Database] = None, settings: Optional[Settings] = Non
             raise HTTPException(404, "Мероприятие не найдено")
         return event
 
+    @app.get("/api/events/{event_id}/seats")
+    def api_seats(event_id: int, cart_id: Optional[str] = None):
+        try:
+            return reservations.seat_map(db, event_id, now(), cart_id)
+        except reservations.ReservationError as exc:
+            raise HTTPException(exc.http_status, str(exc))
+
+    @app.post("/api/reservations", status_code=201)
+    def api_reserve(body: ReserveRequest):
+        try:
+            return reservations.add_to_cart(db, body.event_id, body.seat_ids, body.cart_id, now())
+        except reservations.ReservationError as exc:
+            raise HTTPException(exc.http_status, str(exc))
+
+    @app.get("/api/carts/{cart_id}")
+    def api_cart(cart_id: str):
+        return reservations.get_cart(db, cart_id, now())
+
+    @app.delete("/api/carts/{cart_id}/seats/{seat_id}")
+    def api_cart_remove(cart_id: str, seat_id: int):
+        return reservations.remove_from_cart(db, cart_id, seat_id, now())
+
     @app.post("/api/admin/login")
     def api_login(body: LoginRequest):
         try:
@@ -82,7 +110,7 @@ def create_app(db: Optional[Database] = None, settings: Optional[Settings] = Non
         event = catalog.get_event(db, event_id)
         if event is None:
             raise HTTPException(404, "Мероприятие не найдено")
-        return web.render_event(event)
+        return web.render_event(event, reservations.seat_map(db, event_id, now()))
 
     return app
 
