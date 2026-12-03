@@ -1,5 +1,15 @@
+# Среда разработки
 .idea/
 *.iml
 *.iws
+
+# Результаты сборки
 out/
 target/
+build/
+
+# Временные и системные файлы
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
