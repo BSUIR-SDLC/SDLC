@@ -63,3 +63,8 @@ informed: преподаватель О. М. Внук
 Решение связано с ADR-0005: проверка паролей выполняется сервером, а не СУБД.
 
 Запись в журнал аудита выделена во включаемый прецедент UC-10 и показана фрагментом `ref` на диаграмме SD-02 (DV-019): статус инцидента и запись журнала фиксируются одной транзакцией.
+
+Статическая структура разделения прав БД отражена в ЛР6 ([ADR-0009](0009-uml-static-models-drawio.md)):
+* DV-020 (диаграмма классов): раздельные пулы `appPool` и `auditPool` (`smc::db::DbPool`), обёртка `pqxx::Connection` и интерфейс `smc::audit::IAuditJournal` с реализацией `smc::audit::AuditJournal` (цепочка SHA-256 и `pg_advisory_xact_lock`);
+* DV-021 (диаграмма компонентов): два независимых интерфейса доступа к PostgreSQL 16 — `IUsersDB` (роль `smc_app` для `AuthService`) и `IAuditDB` (роль `smc_audit` для `AuditJournal`);
+* DV-022 (диаграмма развёртывания): SQL-миграция ролей `0003_db.sql` и библиотеки `libpqxx + libssl` в `smc-server-0.1.0.tar.gz`, манифестирующие `AuditJournal` и `AuthService`.

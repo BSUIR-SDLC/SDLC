@@ -63,3 +63,8 @@ informed: преподаватель О. М. Внук
 Логика (сетевой обмен, состояния) пишется на C++, визуальная часть – на Blueprints.
 
 На диаграммах последовательности консоль представлена объектами `:LoginWidget` и `:IncidentPanel` со стереотипом «UMG» и сетевым объектом `:USmcClient` на C++, а на диаграмме активности AD-02 – отдельной дорожкой «Консоль».
+
+Статическая структура клиентской части входа на UE5 отражена в ЛР6 ([ADR-0009](0009-uml-static-models-drawio.md)):
+* DV-020 (диаграмма классов): подсистема `smc::net::USmcClient` (обобщение от `ue::UGameInstanceSubsystem`, агрегация `ue::IWebSocket`) и виджет окна входа `smc::ui::SSmcConsoleUi` на Slate UI (реализация концептуального `:LoginWidget` из DV-018);
+* DV-021 (диаграмма компонентов): компоненты «Интерфейс входа (Slate UI)», «Сетевой клиент консоли (`USmcClient`)» с соединителем `IConsoleClient` и зависимостью от «Хранилище сертификата УЦ (`cacert.pem`)»;
+* DV-022 (диаграмма развёртывания): клиентский установщик `SecurityConsole-Setup-0.1.0.exe` (`DefaultGame.ini`, `Certificates/cacert.pem`, `Binaries/Win64/SecurityConsole.exe`, `libwebsockets.dll`), манифестирующий компонент `USmcClient`.
