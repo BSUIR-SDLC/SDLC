@@ -1,0 +1,38 @@
+@startuml TaskManager_Static_Deployment
+title Task Manager — статическая модель развёртывания
+
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 50
+
+node "ПК пользователя" <<device>> as PC #EAF2F8 {
+  node "Windows / Linux · Qt 6" <<executionEnvironment>> as Runtime #E8F8F5 {
+    artifact "TaskManager\nQt Widgets\nПрикладные сервисы C++20" as App
+    artifact "Qt 6\nQt6Widgets / Qt6Sql\nДрайвер QSQLITE" as Qt
+  }
+  folder "config/\ntaskmanager.ini" as Config
+  folder "data/\ntaskmanager.db" as Database
+  folder "logs/\ntaskmanager.log" as Logs
+}
+
+node "SMTP-сервер" <<external>> as SMTP #FDEDEC
+
+App ..> Qt : использует
+App --> Database : SQL / Qt SQL
+App --> Config : настройки
+App --> Logs : журнал
+App --> SMTP : SMTP / TLS
+
+note right of SMTP
+  Внешний узел;
+  секреты не входят
+  в репозиторий
+end note
+
+@enduml

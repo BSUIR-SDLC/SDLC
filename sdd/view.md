@@ -4,8 +4,9 @@
 
 # Проектные представления Task Manager
 
-Представления V01–V08 сохраняют проект 0.2; текущие [V09–V12](#v09) описывают модель 0.3 из [SDD](sdd.md#dynamic-design). Каждая запись оформлена по `view-template.md` ветки main.
+Представления V01–V08 сохраняют проект 0.2; текущие [V09–V12](#v09) описывают модель 0.3 из [SDD](sdd.md#dynamic-design), а [V13–V15](#v13) — статическую структуру версии 0.4 из [SDD](sdd.md#static-design). Каждая запись оформлена по `view-template.md` ветки main.
 
+<a id="v01--контекст-композиция-и-зависимости"></a>
 # V01 — контекст, композиция и зависимости
 
 ## Viewpoint
@@ -27,7 +28,7 @@ flowchart LR
 
 ## Дополнительная информация
 
-Требования SRS: REQ-FUNC-010, REQ-MAINT-001, REQ-REUSE-001. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-FUNC-010, REQ-MAINT-001, REQ-REUSE-001. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V02 — информация и логическая модель
 
@@ -50,7 +51,7 @@ Information, Logical.
 
 ## Дополнительная информация
 
-Требования SRS: REQ-FUNC-005/006/007, REQ-REL-001/002. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-FUNC-005/006/007, REQ-REL-001/002. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V03 — интерфейсы и безопасность
 
@@ -76,7 +77,7 @@ Interface.
 
 ## Дополнительная информация
 
-Требования SRS: REQ-FUNC-001/002/003/010, REQ-SEC-001–004. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-FUNC-001/002/003/010, REQ-SEC-001–004. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V04 — взаимодействие и состояния
 
@@ -105,7 +106,7 @@ sequenceDiagram
 
 ## Дополнительная информация
 
-Требования SRS: REQ-FUNC-003/008, REQ-REL-002. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-FUNC-003/008, REQ-REL-002. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V05 — алгоритмы
 
@@ -124,7 +125,7 @@ Algorithm.
 
 ## Дополнительная информация
 
-Требования SRS: REQ-FUNC-007/009. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-FUNC-007/009. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V06 — параллелизм и ресурсы процесса
 
@@ -139,7 +140,7 @@ UI не блокируется длительными операциями чт�
 
 ## Дополнительная информация
 
-Требования SRS: REQ-REL-002, REQ-OBS-001. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-REL-002, REQ-OBS-001. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 # V07 — физическое представление, развёртывание и качество
 
@@ -162,7 +163,7 @@ Physical, Deployment, Resources.
 
 ## Дополнительная информация
 
-Требования SRS: REQ-INST-001, REQ-BUILD-001, REQ-PERF-001/002, REQ-AVAIL-001. [SRS](../srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
+Требования SRS: REQ-INST-001, REQ-BUILD-001, REQ-PERF-001/002, REQ-AVAIL-001. [SRS](../srs/srs.md). Связанные решения: [ADR](../adr/adr.md). Критерии проверки перечислены в требованиях SYS данного представления; статус — Planned.
 
 
 # V08 — экспорт задач в CSV
@@ -181,7 +182,7 @@ UI передаёт текущие фильтры и сортировку в `Ta
 
 ## Дополнительная информация
 
-[SRS](../srs.md): REQ-FUNC-011, REQ-PERF-003, REQ-FUNC-010. [ADR-0004](../adr/adr.md). Зависимость F08 от F05; ранний UI использует тестовые данные, окончательная интеграция и приёмка — I3 плана P2 в [переписке](../correspondence.md).
+[SRS](../srs/srs.md): REQ-FUNC-011, REQ-PERF-003, REQ-FUNC-010. [ADR-0004](../adr/adr.md). Зависимость F08 от F05; ранний UI использует тестовые данные, окончательная интеграция и приёмка — исторический план раздела 6 SDD.
 
 
 <a id="v09"></a>
@@ -262,3 +263,60 @@ Interaction, Algorithm, Dependency.
 ## Дополнительная информация
 
 UC-002/009; REQ-FUNC-002/010, REQ-REL-001/002; SYS-TASK-002/DATA-001. Ответ UI допустим только после успешной транзакции. [Прецеденты](../docs/use-cases.md), [SUP](../docs/supplementary-specification.md), [трассировка](sdd.md#dynamic-design). Проверки приложения Planned.
+
+<a id="v13"></a>
+# V13 — Логическая модель классов
+
+## Viewpoint
+
+Logical, Structure, Information, Dependency.
+
+## Representation
+
+![Диаграмма классов Task Manager](../diagrams/static_modeling/TaskManager_Static_Class.svg)
+
+[SVG](../diagrams/static_modeling/TaskManager_Static_Class.svg), [PlantUML](../diagrams/static_modeling/sources/class.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+
+Диаграмма разделяет контроллеры, сервисы, репозитории и сущности предметной области. `User` владеет задачами и категориями; `Task` композиционно содержит подзадачи и правило повторения, а `SmtpSender` реализует `INotificationSender`. Методы и атрибуты показаны как проектные контракты C++/Qt, а не как подтверждённая реализация.
+
+## Дополнительная информация
+
+REQ-FUNC-001–009/012–015, REQ-SEC-001–004, REQ-MAINT-001, REQ-REUSE-001; SYS-ARCH-001, SYS-DATA-001, SYS-STATE-002, SYS-REPEAT-002, SYS-ADMIN-001, SYS-MAIL-001. [Статический раздел SDD](sdd.md#static-design), [ADR-0007](../adr/adr.md#adr-0007), [глоссарий](../docs/glossary.md). Проверки приложения Planned.
+
+<a id="v14"></a>
+# V14 — Компонентная архитектура
+
+## Viewpoint
+
+Composition, Interface, Dependency.
+
+## Representation
+
+![Диаграмма компонентов Task Manager](../diagrams/static_modeling/TaskManager_Static_Component.svg)
+
+[SVG](../diagrams/static_modeling/TaskManager_Static_Component.svg), [PlantUML](../diagrams/static_modeling/sources/component.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+
+Qt 6 Widgets предоставляет интерфейс авторизации и основной интерфейс приложения. Компоненты C++20 реализуют прикладную логику, репозитории используют Qt SQL/SQLite, а адаптер уведомлений обращается к внешнему SMTP-серверу по TLS. `IAccount`, `ITask` и `IReminder` фиксируют точки взаимодействия подсистем.
+
+## Дополнительная информация
+
+REQ-INT-001–008, REQ-SEC-003, REQ-REL-001/002, REQ-FUNC-012, REQ-MAINT-001, REQ-REUSE-001; SYS-ARCH-001, SYS-API-001, SYS-MAIL-001. [Статический раздел SDD](sdd.md#static-design), [ADR-0002](../adr/adr.md#adr-0002), [ADR-0007](../adr/adr.md#adr-0007). Локальные вызовы C++ не означают HTTP или микросервисы. Проверки приложения Planned.
+
+<a id="v15"></a>
+# V15 — Развёртывание Task Manager
+
+## Viewpoint
+
+Physical, Deployment, Resources.
+
+## Representation
+
+![Диаграмма развёртывания Task Manager](../diagrams/static_modeling/TaskManager_Static_Deployment.svg)
+
+[SVG](../diagrams/static_modeling/TaskManager_Static_Deployment.svg), [PlantUML](../diagrams/static_modeling/sources/deployment.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+
+Узел ПК пользователя содержит окружение Windows/Linux с Qt 6, артефакт `TaskManager`, библиотеки Qt и драйвер `QSQLITE`. Конфигурация, SQLite-база и журнал размещаются локально. SMTP-сервер является внешним узлом; отдельный сервер приложения не нужен, а секреты почтового подключения не поставляются в репозитории.
+
+## Дополнительная информация
+
+REQ-INST-001, REQ-BUILD-001, REQ-DIST-001, REQ-PORT-001, REQ-OBS-001, REQ-SEC-004; SYS-DEP-001, SYS-OPS-001, SYS-OBS-001, SYS-MAIL-001. [Статический раздел SDD](sdd.md#static-design), [ADR-0007](../adr/adr.md#adr-0007). Схема описывает целевое размещение; установка и эксплуатационные проверки Planned.

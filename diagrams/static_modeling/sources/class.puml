@@ -1,0 +1,189 @@
+@startuml TaskManager_Static_Class
+title Task Manager — статическая модель классов
+
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "Контроллеры" #EAF2F8 {
+  class AuthController {
+    - accountService : AccountService
+    + login(email : QString, password : QString) : Session
+    + registerUser(data : RegisterData) : User
+    + logout() : void
+  }
+  class TaskController {
+    - taskService : TaskService
+    - queryService : TaskQueryService
+    + createTask(data : TaskData) : TaskDTO
+    + editTask(id : QUuid, data : TaskData) : TaskDTO
+    + completeTask(id : QUuid) : TaskDTO
+  }
+}
+
+package "Сервисы" #E8F8F5 {
+  class AccountService {
+    - users : UserRepository
+    - currentSession : Session
+    + registerUser(data : RegisterData) : User
+    + login(email : QString, password : QString) : Session
+    + requireOwner(ownerId : QUuid) : void
+  }
+  class TaskService {
+    - tasks : TaskRepository
+    - accounts : AccountService
+    - recurrence : RecurrenceService
+    + createTask(data : TaskData, requestId : QUuid) : TaskDTO
+    + updateTask(id : QUuid, data : TaskData) : TaskDTO
+    + startTask(id : QUuid, version : int) : TaskDTO
+    + completeTask(id : QUuid, version : int) : TaskDTO
+    + deleteTask(id : QUuid) : void
+  }
+  class CategoryService {
+    - categories : CategoryRepository
+    + create(name : QString) : Category
+    + rename(id : QUuid, name : QString) : void
+    + remove(id : QUuid) : void
+  }
+  class RecurrenceService {
+    + validate(rule : RecurrenceRule) : bool
+    + nextDeadline(rule : RecurrenceRule) : QDateTime
+    + createSuccessor(task : Task) : Task
+  }
+  class ReminderService {
+    - sender : INotificationSender
+    + enqueueDue(now : QDateTime) : void
+    + dispatch(job : ReminderJob) : SendResult
+    + cancel(taskId : QUuid) : void
+  }
+  class AdminService {
+    - users : UserRepository
+    + listAccounts() : QList<User>
+    + blockUser(id : QUuid) : void
+    + readErrors() : QList<LogEntry>
+  }
+  class TaskQueryService {
+    - tasks : TaskRepository
+    + find(filters : TaskFilter) : QList<Task>
+    + exportCsv(filters : TaskFilter, path : QString) : void
+  }
+}
+
+package "Репозитории" #FEF9E7 {
+  class UserRepository {
+    - db : QSqlDatabase
+    + findByEmail(email : QString) : User
+    + findById(id : QUuid) : User
+    + save(user : User) : void
+  }
+  class TaskRepository {
+    - db : QSqlDatabase
+    + findById(id : QUuid, ownerId : QUuid) : Task
+    + save(task : Task) : Task
+    + findBySource(sourceId : QUuid) : Task
+    + deleteById(id : QUuid, ownerId : QUuid) : void
+  }
+  class CategoryRepository {
+    - db : QSqlDatabase
+    + findByOwner(ownerId : QUuid) : QList<Category>
+    + save(category : Category) : Category
+    + remove(id : QUuid, ownerId : QUuid) : void
+  }
+}
+
+package "Инфраструктура" #FDEDEC {
+  interface INotificationSender {
+    + send(to : QString, message : QString) : SendResult
+  }
+  class SmtpSender {
+    - host : QString
+    - port : quint16
+    + send(to : QString, message : QString) : SendResult
+  }
+}
+
+package "Сущности предметной области" #F4ECF7 {
+  class User {
+    - id : QUuid
+    - email : QString
+    - passwordHash : QByteArray
+    - role : UserRole
+    - blocked : bool
+    - zoneId : QByteArray
+    + canLogin() : bool
+  }
+  class Task {
+    - id : QUuid
+    - ownerId : QUuid
+    - title : QString
+    - description : QString
+    - priority : Priority
+    - status : TaskStatus
+    - deadlineUtc : QDateTime [0..1]
+    - categoryId : QUuid [0..1]
+    - version : int
+    - sourceTaskId : QUuid [0..1]
+    + start() : void
+    + complete() : void
+    + isOverdue(now : QDateTime) : bool
+    + progress() : int
+  }
+  class Category {
+    - id : QUuid
+    - ownerId : QUuid
+    - name : QString
+    + rename(name : QString) : void
+  }
+  class Subtask {
+    - id : QUuid
+    - taskId : QUuid
+    - title : QString
+    - completed : bool
+    + setCompleted(value : bool) : void
+  }
+  class RecurrenceRule {
+    - mode : RecurrenceMode
+    - weekdays : QSet<int>
+    - dayOfMonth : int [0..1]
+    - zoneId : QByteArray
+    + isValid() : bool
+  }
+  class ReminderJob {
+    - id : QUuid
+    - taskId : QUuid
+    - deadlineUtc : QDateTime
+    - status : ReminderStatus
+    - errorCode : QString [0..1]
+    + markAccepted() : void
+    + markFailed(code : QString) : void
+  }
+}
+
+AuthController --> AccountService
+TaskController --> TaskService
+TaskController --> TaskQueryService
+AccountService --> UserRepository
+TaskService --> TaskRepository
+TaskService --> AccountService
+TaskService --> RecurrenceService
+CategoryService --> CategoryRepository
+ReminderService --> INotificationSender
+AdminService --> UserRepository
+TaskQueryService --> TaskRepository
+SmtpSender ..|> INotificationSender
+
+User "1" --> "0..*" Task : owns
+User "1" --> "0..*" Category : owns
+Category "0..1" <-- "0..*" Task : assigned
+Task "1" *-- "0..*" Subtask : contains
+Task "1" *-- "0..1" RecurrenceRule : repeats by
+Task "1" o-- "0..*" ReminderJob : schedules
+Task "0..1" --> "0..1" Task : successor of
+
+@enduml

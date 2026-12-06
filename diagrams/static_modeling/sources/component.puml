@@ -1,0 +1,54 @@
+@startuml TaskManager_Static_Component
+title Task Manager — статическая модель компонентов
+
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "Интерфейс\nQt 6 Widgets" <<subsystem>> #EAF2F8 {
+  component "Auth UI" as AuthUI
+  component "Main App\nTasks / Admin UI" as MainUI
+}
+
+package "Прикладная логика\nC++20" <<subsystem>> #E8F8F5 {
+  component "Account / Admin" as Account
+  component "Task / Category / Subtask" as TaskDomain
+  component "Query / Recurrence" as Query
+  component "Reminder / SMTP Adapter" as Reminder
+}
+
+component "UserRepository" as UserRepo #FEF9E7
+component "TaskRepository" as TaskRepo #FEF9E7
+component "SQLite 3" as SQLite #F4ECF7
+component "SMTP-сервер" as SMTP <<external>> #FDEDEC
+
+() "IAccount" as IAccount
+() "ITask" as ITask
+() "IReminder" as IReminder
+
+AuthUI --> IAccount : UI авторизации
+IAccount - Account : вызов C++
+MainUI --> ITask : UI приложения
+ITask - TaskDomain : вызов C++
+MainUI --> IReminder : UI приложения
+IReminder - Reminder : вызов C++
+
+Account --> UserRepo : вызов C++
+TaskDomain --> TaskRepo : вызов C++
+TaskDomain --> Query : правила и расчёты
+Reminder --> SMTP : SMTP / TLS
+UserRepo --> SQLite : SQL
+TaskRepo --> SQLite : SQL
+
+note right of SQLite
+  Локальное хранилище
+  личных данных
+end note
+
+@enduml

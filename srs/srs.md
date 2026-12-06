@@ -118,7 +118,7 @@
 | ISO/IEC/IEEE 29148:2018 | ISO/IEC/IEEE | 2018 | 2018 | Нормативный | [ISO](https://www.iso.org/standard/72089.html) |
 | Закон Республики Беларусь «О защите персональных данных» | Республика Беларусь | — | 2021 | Нормативный | [Pravo.by](https://pravo.by/document/?guid=3961&p0=H12100099) |
 | Шаблон SRS | Кафедра ЭВМ, БГУИР | Текущая версия репозитория | 2026 | Учебный | `srs/srs-template.md` |
-| SysMLv2-модель Task Manager | Климова А.А. | 0.1 | 25.10.2026 | Проектный | [`приложения/task-manager-model.sysml`](приложения/task-manager-model.sysml) |
+| SysMLv2-модели Task Manager | Климова А.А. | 0.1 | 25.10.2026 | Проектный | [каталог диаграмм](../diagrams/README.md) |
 
 ### 1.5 Обзор документа {#15-document-overview}
 
@@ -532,19 +532,19 @@
 
 #### TaskManager_Dashboard
 
-![Структурная диаграмма главного экрана Task Manager](приложения/TaskManager_Dashboard.png)
+![Структурная диаграмма главного экрана Task Manager](../diagrams/TaskManager_Dashboard.png)
 
-Исходное описание: [`приложения/task-manager-dashboard.dot`](приложения/task-manager-dashboard.dot).
+Исходное описание: [`diagrams/code/TaskManager_Dashboard.sysml`](../diagrams/code/TaskManager_Dashboard.sysml).
 
 #### TaskManager_TaskPage
 
-![Структурная диаграмма экрана задачи Task Manager](приложения/TaskManager_TaskPage.png)
+![Структурная диаграмма экрана задачи Task Manager](../diagrams/TaskManager_TaskPage.png)
 
-Исходное описание: [`приложения/task-manager-task-page.dot`](приложения/task-manager-task-page.dot).
+Исходное описание: [`diagrams/code/TaskManager_TaskPage.sysml`](../diagrams/code/TaskManager_TaskPage.sysml).
 
 ### Приложение Б. SysMLv2-модель
 
-Текстовая модель основных сущностей и требований: [`приложения/task-manager-model.sysml`](приложения/task-manager-model.sysml).
+Текстовые модели экранов: [`diagrams/code/TaskManager_Dashboard.sysml`](../diagrams/code/TaskManager_Dashboard.sysml) и [`diagrams/code/TaskManager_TaskPage.sysml`](../diagrams/code/TaskManager_TaskPage.sysml).
 
 Модель связывает пользователя, приложение, задачи, категории, подзадачи и повторение и отражает основные сценарии, перечисленные в разделе 3.
 

@@ -2,7 +2,7 @@
 
 Версия 0.3. Подготовила Климова Авелина Алексеевна. Дата: 23.11.2026.
 
-Основа — [SRS 0.3](../srs.md#version-03-scope), [дополнительные спецификации](supplementary-specification.md) и [диаграмма А](../diagrams/dynamic_modeling/use-case.png).
+Основа — [SRS](../srs/srs.md#12-product-scope), [дополнительные спецификации](supplementary-specification.md) и [диаграмма А](../diagrams/dynamic_modeling/use-case.png).
 
 ## Актёры
 

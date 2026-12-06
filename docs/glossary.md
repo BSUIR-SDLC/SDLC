@@ -2,7 +2,7 @@
 
 Версия 0.3. Подготовила Климова Авелина Алексеевна. Дата: 23.11.2026.
 
-Термины применяются в [SRS](../srs.md#version-03-scope), [SDD](../sdd/sdd.md#dynamic-design), [сценариях](use-cases.md) и [ADR](../adr/adr.md#adr-0005).
+Термины применяются в [SRS](../srs/srs.md#12-product-scope), [SDD](../sdd/sdd.md#dynamic-design), [сценариях](use-cases.md) и [ADR](../adr/adr.md#adr-0007).
 
 | Термин | Определение |
 |---|---|
