@@ -273,9 +273,9 @@ Logical, Structure, Information, Dependency.
 
 ## Representation
 
-![Диаграмма классов Task Manager](../diagrams/static_modeling/TaskManager_Static_Class.svg)
+![Диаграмма классов Task Manager](../diagrams/static_modeling/TaskManager_Static_Class.png)
 
-[SVG](../diagrams/static_modeling/TaskManager_Static_Class.svg), [PlantUML](../diagrams/static_modeling/sources/class.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+[PNG](../diagrams/static_modeling/TaskManager_Static_Class.png), [PlantUML](../diagrams/static_modeling/sources/class.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
 
 Диаграмма разделяет контроллеры, сервисы, репозитории и сущности предметной области. `User` владеет задачами и категориями; `Task` композиционно содержит подзадачи и правило повторения, а `SmtpSender` реализует `INotificationSender`. Методы и атрибуты показаны как проектные контракты C++/Qt, а не как подтверждённая реализация.
 
@@ -292,9 +292,9 @@ Composition, Interface, Dependency.
 
 ## Representation
 
-![Диаграмма компонентов Task Manager](../diagrams/static_modeling/TaskManager_Static_Component.svg)
+![Диаграмма компонентов Task Manager](../diagrams/static_modeling/TaskManager_Static_Component.png)
 
-[SVG](../diagrams/static_modeling/TaskManager_Static_Component.svg), [PlantUML](../diagrams/static_modeling/sources/component.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+[PNG](../diagrams/static_modeling/TaskManager_Static_Component.png), [PlantUML](../diagrams/static_modeling/sources/component.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
 
 Qt 6 Widgets предоставляет интерфейс авторизации и основной интерфейс приложения. Компоненты C++20 реализуют прикладную логику, репозитории используют Qt SQL/SQLite, а адаптер уведомлений обращается к внешнему SMTP-серверу по TLS. `IAccount`, `ITask` и `IReminder` фиксируют точки взаимодействия подсистем.
 
@@ -311,9 +311,9 @@ Physical, Deployment, Resources.
 
 ## Representation
 
-![Диаграмма развёртывания Task Manager](../diagrams/static_modeling/TaskManager_Static_Deployment.svg)
+![Диаграмма развёртывания Task Manager](../diagrams/static_modeling/TaskManager_Static_Deployment.png)
 
-[SVG](../diagrams/static_modeling/TaskManager_Static_Deployment.svg), [PlantUML](../diagrams/static_modeling/sources/deployment.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
+[PNG](../diagrams/static_modeling/TaskManager_Static_Deployment.png), [PlantUML](../diagrams/static_modeling/sources/deployment.puml), [Visio](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx).
 
 Узел ПК пользователя содержит окружение Windows/Linux с Qt 6, артефакт `TaskManager`, библиотеки Qt и драйвер `QSQLITE`. Конфигурация, SQLite-база и журнал размещаются локально. SMTP-сервер является внешним узлом; отдельный сервер приложения не нужен, а секреты почтового подключения не поставляются в репозитории.
 

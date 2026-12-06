@@ -15,10 +15,10 @@
 
 ## Статическая структура
 
-| Схема | SVG | Visio |
+| Схема | PNG | Visio |
 |---|---|---|
-| Классы | [SVG](static_modeling/TaskManager_Static_Class.svg) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
-| Компоненты | [SVG](static_modeling/TaskManager_Static_Component.svg) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
-| Развёртывание | [SVG](static_modeling/TaskManager_Static_Deployment.svg) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
+| Классы | [PNG](static_modeling/TaskManager_Static_Class.png) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
+| Компоненты | [PNG](static_modeling/TaskManager_Static_Component.png) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
+| Развёртывание | [PNG](static_modeling/TaskManager_Static_Deployment.png) | [VSDX](static_modeling/TaskManager_StaticModeling.vsdx) |
 
-Подробное описание, исходники SVG и правила проверки — в [README статических моделей](static_modeling/README.md).
+Подробное описание, текстовые источники и правила проверки — в [README статических моделей](static_modeling/README.md).

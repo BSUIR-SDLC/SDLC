@@ -2,13 +2,13 @@
 
 Проектная версия 0.4. Автор: Климова Авелина Алексеевна. Дата: 06.12.2026.
 
-Комплект отражает статическую архитектуру Task Manager на основе SDD, ADR и отчёта лабораторной работы № 6. Файл Visio сохранён как исходная ручная компоновка; SVG — семантические сопровождающие представления тех же трёх схем. Пиксельное совпадение Visio и SVG не предполагается.
+Комплект отражает статическую архитектуру Task Manager на основе SDD, ADR и отчёта лабораторной работы № 6. Файл Visio сохранён как исходная ручная компоновка, а PNG — готовые изображения трёх страниц диаграмм из комплекта лабораторной работы.
 
-| Схема | Содержание | SVG | Visio | Исходник SVG |
+| Схема | Содержание | PNG | Visio | Текстовый источник |
 |---|---|---|---|---|
-| А | Диаграмма классов | [TaskManager_Static_Class.svg](TaskManager_Static_Class.svg) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [class.puml](sources/class.puml) |
-| Б | Диаграмма компонентов | [TaskManager_Static_Component.svg](TaskManager_Static_Component.svg) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [component.puml](sources/component.puml) |
-| В | Диаграмма развёртывания | [TaskManager_Static_Deployment.svg](TaskManager_Static_Deployment.svg) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [deployment.puml](sources/deployment.puml) |
+| А | Диаграмма классов | [TaskManager_Static_Class.png](TaskManager_Static_Class.png) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [class.puml](sources/class.puml) |
+| Б | Диаграмма компонентов | [TaskManager_Static_Component.png](TaskManager_Static_Component.png) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [component.puml](sources/component.puml) |
+| В | Диаграмма развёртывания | [TaskManager_Static_Deployment.png](TaskManager_Static_Deployment.png) | [TaskManager_StaticModeling.vsdx](TaskManager_StaticModeling.vsdx) | [deployment.puml](sources/deployment.puml) |
 
 ## Содержание моделей
 
@@ -22,10 +22,6 @@
 
 Исходный VSDX скопирован из рабочего файла без изменения; SHA-256 исходника и репозиторной копии: `e5cd220b3d6c1ac2240d739f92451ff708e0841f97f785d0301636c15feee48b`.
 
-Для повторной генерации SVG используется PlantUML 1.2026.2:
+PNG рассматриваются как готовые экспортные изображения страниц Visio. PlantUML-файлы в `sources/` являются дополнительными текстовыми описаниями и не заменяют VSDX или PNG.
 
-```bash
-plantuml -tsvg -o .. sources/*.puml
-```
-
-Проверены целостность ZIP-пакета VSDX и наличие трёх страниц, синтаксис трёх PlantUML-моделей, XML SVG и визуальный рендер всех SVG. Проверки приложения и открытие VSDX в настольном Visio этим не подтверждаются.
+Проверены целостность ZIP-пакета VSDX и наличие трёх страниц, синтаксис трёх PlantUML-моделей, открытие PNG и визуальная читаемость всех трёх изображений. Проверки приложения и открытие VSDX в настольном Visio этим не подтверждаются.

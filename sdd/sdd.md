@@ -189,7 +189,7 @@ SDD определяет, как реализовать требования Tas
 | 0004 | Экспорт и фиксированный срок | Один разработчик / junior с первого дня | Junior и общий контракт CSV | [ADR-0004](../adr/adr.md) |
 | 0005 | Моделирование поведения | Растр / PlantUML / Visio и PlantUML | Ручная графика и текстовые модели | [ADR-0005](../adr/adr.md#adr-0005) |
 | 0006 | Расширение 0.3 | Сохранение 0.2 / явная новая область | Роли, повторение и SMTP; C++/Qt/SQLite | [ADR-0006](../adr/adr.md#adr-0006) |
-| 0007 | Статическая структура | Только Visio / UML-комплект | Классы, компоненты и развёртывание с VSDX и SVG | [ADR-0007](../adr/adr.md#adr-0007) |
+| 0007 | Статическая структура | Только Visio / UML-комплект | Классы, компоненты и развёртывание с VSDX и PNG | [ADR-0007](../adr/adr.md#adr-0007) |
 
 ## 5. Приложения
 
@@ -330,11 +330,11 @@ SDD определяет, как реализовать требования Tas
 
 | View | Модель | Файлы | Назначение |
 |---|---|---|---|
-| [V13](view.md#v13) | Диаграмма классов | [SVG](../diagrams/static_modeling/TaskManager_Static_Class.svg), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Статическая логическая структура и связи домена |
-| [V14](view.md#v14) | Диаграмма компонентов | [SVG](../diagrams/static_modeling/TaskManager_Static_Component.svg), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Модульные границы и интерфейсы обмена |
-| [V15](view.md#v15) | Диаграмма развёртывания | [SVG](../diagrams/static_modeling/TaskManager_Static_Deployment.svg), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Узлы, окружение выполнения и артефакты поставки |
+| [V13](view.md#v13) | Диаграмма классов | [PNG](../diagrams/static_modeling/TaskManager_Static_Class.png), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Статическая логическая структура и связи домена |
+| [V14](view.md#v14) | Диаграмма компонентов | [PNG](../diagrams/static_modeling/TaskManager_Static_Component.png), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Модульные границы и интерфейсы обмена |
+| [V15](view.md#v15) | Диаграмма развёртывания | [PNG](../diagrams/static_modeling/TaskManager_Static_Deployment.png), [VSDX](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx) | Узлы, окружение выполнения и артефакты поставки |
 
-Ручная компоновка хранится в [Visio-комплекте](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx). SVG и их проверяемые текстовые исходники собраны в [каталоге статических моделей](../diagrams/static_modeling/README.md); SVG являются сопровождающими семантическими представлениями, поэтому их размещение может отличаться от Visio.
+Ручная компоновка хранится в [Visio-комплекте](../diagrams/static_modeling/TaskManager_StaticModeling.vsdx), готовые изображения страниц — в формате PNG в [каталоге статических моделей](../diagrams/static_modeling/README.md). Текстовые PlantUML-файлы являются дополнительными семантическими описаниями и не заменяют готовые PNG.
 
 ### 8.2 Диаграмма классов V13
 
@@ -352,4 +352,4 @@ Qt 6 Widgets предоставляет `Auth UI` и `Main App`, а прикла
 
 ### 8.5 Проверка комплекта
 
-Проверены наличие трёх страниц в VSDX-пакете, сохранение SHA-256 исходного Visio-файла, синтаксис трёх PlantUML-исходников, XML SVG и визуальный рендер трёх SVG. Эти проверки подтверждают целостность документационных артефактов, но не выполнение функциональных требований, сборку приложения или успешное открытие VSDX в настольном Visio.
+Проверены наличие трёх страниц в VSDX-пакете, сохранение SHA-256 исходного Visio-файла, синтаксис трёх PlantUML-исходников, открытие PNG и визуальная читаемость трёх изображений. Эти проверки подтверждают целостность документационных артефактов, но не выполнение функциональных требований, сборку приложения или успешное открытие VSDX в настольном Visio.
