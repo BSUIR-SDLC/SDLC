@@ -1,0 +1,38 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+actor "Пользователь" as User
+
+rectangle "NutriTrack" {
+  usecase "Просмотр дневника\nпитания" as UC1
+  usecase "Добавление записи\nо приёме пищи" as UC2
+  usecase "Редактирование\nзаписи" as UC3
+  usecase "Удаление записи" as UC4
+  usecase "Просмотр статистики\nпитания" as UC5
+  usecase "Планирование питания\nна неделю" as UC6
+  usecase "Формирование отчёта\nв формате PDF" as UC7
+  usecase "Проверка введённых\nданных" as Validate
+  usecase "Расчёт калорий\nи КБЖУ" as Calc
+}
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+UC2 ..> Validate : <<include>>
+UC2 ..> Calc : <<include>>
+UC3 ..> Validate : <<include>>
+note right of User
+Пользователь ведёт дневник питания,
+планирует рацион и просматривает
+результаты работы приложения.
+end note
+note bottom of UC7
+Формирует отчёт за выбранный
+пользователем период.
+end note
+@enduml

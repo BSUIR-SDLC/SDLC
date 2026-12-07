@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+actor "Пользователь" as User
+boundary "Интерфейс NutriTrack" as UI
+control "FoodDiaryController" as Controller
+control "FoodDiaryService" as Diary
+control "NutritionCalculator" as Calc
+database "Локальное хранилище" as Storage
+
+User -> UI : Выбрать дату и приём пищи
+User -> UI : Ввести продукт и количество
+User -> UI : Нажать «Сохранить»
+UI -> Controller : addEntry(product, quantity, meal, date)
+activate Controller
+Controller -> Diary : validateEntry(...)
+activate Diary
+Diary --> Controller : Результат проверки
+deactivate Diary
+
+alt Данные некорректны
+  Controller --> UI : Сообщение об ошибке
+  UI --> User : Показать ошибку и запросить исправление
+else Данные корректны
+  Controller -> Calc : calculateNutrition(product, quantity)
+  activate Calc
+  Calc --> Controller : Калории, белки, жиры, углеводы
+  deactivate Calc
+  Controller -> Diary : saveEntry(entry)
+  activate Diary
+  Diary -> Storage : Сохранить запись
+  activate Storage
+  Storage --> Diary : Результат сохранения
+  deactivate Storage
+  Diary --> Controller : Обновлённая запись и КБЖУ
+  deactivate Diary
+  Controller --> UI : Результат операции
+  UI --> User : Отобразить запись и рассчитанные значения
+end
+deactivate Controller
+@enduml
