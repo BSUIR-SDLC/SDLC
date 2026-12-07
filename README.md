@@ -21,9 +21,12 @@
 стоянки по тарифу (дневная/ночная ставка, льготный период, суточный потолок),
 ведёт неизменяемую историю и выгружает её в CSV или печатный сменный отчёт.
 
-Требования изложены в [`srs/srs.md`](srs/srs.md) (v0.3), архитектура и системные
-требования — в [`sdd/sdd.md`](sdd/sdd.md) (v1.0), архитектурные решения — в [`adr/`](adr/),
-план реализации и переписка с заказчиком — в [`sdd/plan.md`](sdd/plan.md) и [`sdd/correspondence.md`](sdd/correspondence.md).
+Требования изложены в [`srs/srs.md`](srs/srs.md) (v0.3), архитектура и динамическое
+поведение — в [`sdd/sdd.md`](sdd/sdd.md) (v1.1), глоссарий и дополнительные
+спецификации — в [`docs/glossary.md`](docs/glossary.md) и
+[`docs/supplementary-spec.md`](docs/supplementary-spec.md), архитектурные решения —
+в [`adr/`](adr/) (`ADR-0001…ADR-0006`), план реализации и переписка с заказчиком —
+в [`sdd/plan.md`](sdd/plan.md) и [`sdd/correspondence.md`](sdd/correspondence.md).
 
 ## Технологии
 
@@ -35,28 +38,34 @@
 | Хранилище | Локальный файл `parkuchet.db` (UTF-8, CRC32, `ReplaceFileW`) |
 | Система сборки | CMake / MSBuild |
 | Среда разработки | Visual Studio 2022 |
-| Описание требований и дизайна | Markdown, SysML v2, SDD (ISO/IEC/IEEE 1016), MADR 4.0 |
+| Описание требований и дизайна | Markdown, SysML v2, UML 2.5 (PlantUML), SDD (ISO/IEC/IEEE 1016), MADR 4.0 |
 | Система управления версиями | Git |
 
 ## Структура репозитория
 
-- `project/` — основной проект (заготовка из лабораторной работы № 2)
+- `project/` — основной проект «ПаркУчёт» на C++17 (`core`, `platform`, `ui`, `app`, `tests` по `ADR-0005`)
 - `lab1/` — материалы лабораторной работы № 1 (ветка `lab1`)
 - `srs/srs.md` — спецификация требований к системе «ПаркУчёт» (v0.3)
 - `srs/sysml/` — модели на SysML v2 (`usecases.sysml`, `requirements.sysml`, `UiKit.sysml`, `Mockups.sysml`)
 - `srs/tools/sysml2png.mjs` — генератор PNG-диаграмм и макетов из моделей SysML v2
 - `srs/images/` — диаграммы и макеты GUI в формате PNG
-- `sdd/sdd.md` — описание дизайна ПО (SDD v1.0, 10 представлений, `SYS-01…SYS-20`)
+- `sdd/sdd.md` — описание дизайна ПО (SDD v1.1, 12 представлений, `SYS-01…SYS-20`)
 - `sdd/plan.md` — план реализации (v1, v2, вариант со сдвигом, согласованный v3)
 - `sdd/correspondence.md` — журнал двух раундов согласования с заказчиком
 - `sdd/tools/plan.mjs` — расчёт планов, проверка зависимостей и генератор PNG-диаграмм SDD и Ганта
 - `sdd/images/` — диаграммы архитектуры, состояний и графики Ганта (`*.png`, `plan.json`)
-- `adr/0001..0005-*.md` — пять записей архитектурных решений (MADR 4.0)
-- `docs/` — справочные материалы по стандартам
+- `adr/0001..0006-*.md` — шесть записей архитектурных решений (MADR 4.0)
+- `docs/glossary.md` — табличный глоссарий проекта «ПаркУчёт»
+- `docs/supplementary-spec.md` — дополнительные спецификации (бизнес-правила `BR-P01…BR-P06` и `FURPS+`)
+- `docs/uml/` — исходные тексты поведенческих UML-диаграмм на языке PlantUML (`use-case.puml`, `activity.puml`, `state.puml`, `sequence.puml`)
+- `docs/images/` — отрендеренные PNG-изображения поведенческих UML-диаграмм
+- `docs/tools/render-uml.mjs` — генератор PNG-изображений UML-диаграмм из PlantUML
 
-## Сборка и генерация диаграмм
+## Сборка, тестирование и генерация диаграмм
 
     node srs/tools/sysml2png.mjs
     node sdd/tools/plan.mjs
+    node docs/tools/render-uml.mjs
     cmake -S project -B build
     cmake --build build --config Release
+    .\build\Release\ParkUchet.Tests.exe
