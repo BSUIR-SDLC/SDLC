@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+artifact "<<artifact>> iotpanel_release.tar" {
+  folder "<<folder>> deploy" {
+    file "<<file>> docker-compose.yml"
+    folder "<<folder>> dist" {
+      artifact "<<library>> web-client.js" as ArtWeb
+      artifact "<<library>> rule-engine.js" as ArtEngine
+      artifact "iot-core-lib.js" as ArtCore
+    }
+  }
+}
+
+component "<<component>> WebClient" as CompWeb
+component "<<component>> RuleEngine" as CompEngine
+
+ArtWeb ..> CompWeb : <<manifest>>
+ArtEngine ..> CompEngine : <<manifest>>
+
+interface IDashboardUI
+interface IRuleEngineAPI
+
+IDashboardUI - CompWeb
+CompWeb -(0- CompEngine : IRuleEngineAPI
+@enduml
