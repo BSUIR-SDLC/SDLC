@@ -1,0 +1,50 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+component "<<subsystem>> WebClient" as WebClient {
+  portin LiveChartsUI
+  portin RuleConfigUI
+  portin UserSession
+  portout TelemetryWS
+  portout RulesAPI
+  portout CommandAPI
+
+  component ":TelemetryView" as TV
+  component ":RuleBuilder" as RB
+  component ":AuthGuard" as AG
+
+  LiveChartsUI --> TV
+  RuleConfigUI --> RB
+  UserSession --> AG
+  RB -(0- AG : JwtToken
+  TV ..> AG
+  TV --> TelemetryWS
+  RB --> RulesAPI
+  TV --> CommandAPI
+}
+
+component "<<subsystem>> DeviceEmulator" as Emu {
+  portin TelemetryIn
+  portout WebhookOut
+  component ":SensorSimulator" as Sim
+  Sim --> TelemetryIn
+  Sim --> WebhookOut
+}
+
+component "<<subsystem>> RuleEngine" as RE {
+  portin RulesIn
+  portin CommandIn
+  portin WebhookIn
+  component ":RuleEvaluator" as Eval
+  component ":CommandRouter" as Router
+  Eval --> RulesIn
+  Router --> CommandIn
+  Eval --> WebhookIn
+}
+
+TelemetryWS -(0- TelemetryIn : TelemetryWS
+RulesAPI -(0- RulesIn : RulesAPI
+CommandAPI -(0- CommandIn : CommandAPI
+WebhookOut ..> WebhookIn : Webhook
+@enduml

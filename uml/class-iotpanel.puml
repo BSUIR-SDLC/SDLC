@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+interface "iotpanel.core::ITelemetryStream" as IStream {
+  + subscribe(cb: ITelemetryCallback): void
+  + unsubscribe(cb: ITelemetryCallback): void
+  + setPollInterval(ms: Integer): void
+  + getConnectionState(): StreamState
+}
+
+interface "iotpanel.core::ITelemetryCallback" as ICallback {
+  + onMetricReceived(pkt: TelemetryPacket): void
+  + onDeviceOffline(deviceId: String): void
+  + onStreamError(code: Integer, msg: String): void
+}
+
+class "iotpanel.ui::ChartWidget" as ChartWidget {
+  - canvasId : String
+  - maxPoints : Integer = 60
+  + renderChart(series: MetricSeries[]): void
+  + getStream(): ITelemetryStream
+}
+
+class "iotpanel.ui::TelemetryDashboardView" as DashboardView {
+  - mStream : ITelemetryStream
+  - isLocked : Boolean = false
+  + <<create>> TelemetryDashboardView(stream: ITelemetryStream)
+  + /onMetricReceived(pkt: TelemetryPacket): void
+  + /onDeviceOffline(deviceId: String): void
+  + /onStreamError(code: Integer, msg: String): void
+}
+
+class "iotpanel.app::BaseController" as BaseCtrl {
+  # authToken : String
+  + onInit(): void
+  + onDestroy(): void
+  + handleApiError(err: HttpError): void
+}
+
+class "iotpanel.app::IoTPanelController" as PanelCtrl {
+  - toggleBtnState : Boolean
+  - offlineLock : Boolean
+  - ruleBuilder : RuleBuilderForm
+  - dashboardView : TelemetryDashboardView
+  + onInit(): void
+  + onToggleCommand(devId: String): void
+  + onSaveRule(rule: AutomationRule): void
+}
+
+class "iotpanel.net::RuleEngineClient" as ApiClient {
+  - baseUrl : String
+  - timeoutMs : Integer = 2000
+  + connectWs(url: String): ITelemetryStream
+  + postCommand(devId: String, cmd: String): Boolean
+  + createRule(ruleJson: String): RuleResponse
+  + dryRunRule(ruleJson: String): AlertStatus
+}
+
+IStream ..> ICallback : <<use>>
+ChartWidget ..> ICallback : <<use>>
+DashboardView --|> ChartWidget
+DashboardView ..|> ICallback
+PanelCtrl --|> BaseCtrl
+PanelCtrl ..> IStream : <<use>>
+PanelCtrl o-- "-dashboardView" DashboardView
+PanelCtrl o-- "-apiClient" ApiClient
+@enduml
