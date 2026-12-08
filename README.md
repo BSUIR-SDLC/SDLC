@@ -21,11 +21,11 @@
 стоянки по тарифу (дневная/ночная ставка, льготный период, суточный потолок),
 ведёт неизменяемую историю и выгружает её в CSV или печатный сменный отчёт.
 
-Требования изложены в [`srs/srs.md`](srs/srs.md) (v0.3), архитектура и динамическое
-поведение — в [`sdd/sdd.md`](sdd/sdd.md) (v1.1), глоссарий и дополнительные
-спецификации — в [`docs/glossary.md`](docs/glossary.md) и
+Требования изложены в [`srs/srs.md`](srs/srs.md) (v0.3), архитектура, статическая
+структура и динамическое поведение — в [`sdd/sdd.md`](sdd/sdd.md) (v1.2), глоссарий и
+дополнительные спецификации — в [`docs/glossary.md`](docs/glossary.md) и
 [`docs/supplementary-spec.md`](docs/supplementary-spec.md), архитектурные решения —
-в [`adr/`](adr/) (`ADR-0001…ADR-0006`), план реализации и переписка с заказчиком —
+в [`adr/`](adr/) (`ADR-0001…ADR-0007`), план реализации и переписка с заказчиком —
 в [`sdd/plan.md`](sdd/plan.md) и [`sdd/correspondence.md`](sdd/correspondence.md).
 
 ## Технологии
@@ -49,16 +49,16 @@
 - `srs/sysml/` — модели на SysML v2 (`usecases.sysml`, `requirements.sysml`, `UiKit.sysml`, `Mockups.sysml`)
 - `srs/tools/sysml2png.mjs` — генератор PNG-диаграмм и макетов из моделей SysML v2
 - `srs/images/` — диаграммы и макеты GUI в формате PNG
-- `sdd/sdd.md` — описание дизайна ПО (SDD v1.1, 12 представлений, `SYS-01…SYS-20`)
+- `sdd/sdd.md` — описание дизайна ПО (SDD v1.2, 12 представлений, 7 диаграмм UML 2.5, `SYS-01…SYS-20`)
 - `sdd/plan.md` — план реализации (v1, v2, вариант со сдвигом, согласованный v3)
 - `sdd/correspondence.md` — журнал двух раундов согласования с заказчиком
 - `sdd/tools/plan.mjs` — расчёт планов, проверка зависимостей и генератор PNG-диаграмм SDD и Ганта
 - `sdd/images/` — диаграммы архитектуры, состояний и графики Ганта (`*.png`, `plan.json`)
-- `adr/0001..0006-*.md` — шесть записей архитектурных решений (MADR 4.0)
+- `adr/0001..0007-*.md` — семь записей архитектурных решений (MADR 4.0)
 - `docs/glossary.md` — табличный глоссарий проекта «ПаркУчёт»
 - `docs/supplementary-spec.md` — дополнительные спецификации (бизнес-правила `BR-P01…BR-P06` и `FURPS+`)
-- `docs/uml/` — исходные тексты поведенческих UML-диаграмм на языке PlantUML (`use-case.puml`, `activity.puml`, `state.puml`, `sequence.puml`)
-- `docs/images/` — отрендеренные PNG-изображения поведенческих UML-диаграмм
+- `docs/uml/` — исходные тексты семи UML-диаграмм на языке PlantUML (`use-case.puml`, `activity.puml`, `state.puml`, `sequence.puml`, `class.puml`, `component.puml`, `deployment.puml`)
+- `docs/images/` — отрендеренные PNG-изображения поведенческих и структурных UML-диаграмм
 - `docs/tools/render-uml.mjs` — генератор PNG-изображений UML-диаграмм из PlantUML
 
 ## Сборка, тестирование и генерация диаграмм

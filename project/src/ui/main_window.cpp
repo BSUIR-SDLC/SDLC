@@ -1,9 +1,11 @@
 #include "ui/main_window.h"
-#include "core/report_exporter.h"
+#include "ui/exit_dialog.h"
+#include "ui/history_window.h"
+#include "ui/settings_dialog.h"
+#include "ui/ui_utils.h"
 
 #include <windows.h>
 #include <commctrl.h>
-#include <commdlg.h>
 #include <sstream>
 #include <string>
 
@@ -13,37 +15,14 @@ namespace {
 
 constexpr int IDC_EDIT_PLATE = 101;
 constexpr int IDC_EDIT_BRAND = 102;
-constexpr int IDC_BTN_ENTRY = 103;
-constexpr int IDC_EDIT_FILTER = 104;
-constexpr int IDC_BTN_RESET = 105;
-constexpr int IDC_LIST_ACTIVE = 106;
-constexpr int IDC_BTN_EXIT = 107;
-constexpr int IDC_BTN_HISTORY = 108;
-
-std::wstring utf8ToWide(const std::string& s) {
-    if (s.empty()) return L"";
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0);
-    std::wstring w(static_cast<size_t>(n), L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), w.data(), n);
-    return w;
-}
-
-std::string wideToUtf8(const std::wstring& w) {
-    if (w.empty()) return "";
-    int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), nullptr, 0, nullptr, nullptr);
-    std::string s(static_cast<size_t>(n), '\0');
-    WideCharToMultiByte(CP_UTF8, 0, w.data(), static_cast<int>(w.size()), s.data(), n, nullptr, nullptr);
-    return s;
-}
-
-std::string getWindowTextUtf8(HWND hwnd) {
-    int len = GetWindowTextLengthW(hwnd);
-    if (len <= 0) return "";
-    std::wstring buf(static_cast<size_t>(len) + 1, L'\0');
-    GetWindowTextW(hwnd, buf.data(), len + 1);
-    buf.resize(static_cast<size_t>(len));
-    return wideToUtf8(buf);
-}
+constexpr int IDC_EDIT_ENTRY_TIME = 103;
+constexpr int IDC_BTN_ENTRY = 104;
+constexpr int IDC_EDIT_FILTER = 105;
+constexpr int IDC_BTN_RESET = 106;
+constexpr int IDC_LIST_ACTIVE = 107;
+constexpr int IDC_BTN_EXIT = 108;
+constexpr int IDC_BTN_HISTORY = 109;
+constexpr int IDC_BTN_SETTINGS = 110;
 
 } // namespace
 
@@ -70,7 +49,7 @@ int MainWindow::run(void* hinstance, int show_command) {
         0, wc.lpszClassName,
         L"ПаркУчёт 1.0 — Система учёта автомобилей на автостоянке",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, 1024, 680,
+        CW_USEDEFAULT, CW_USEDEFAULT, 1080, 680,
         nullptr, nullptr, inst, this);
     if (!hwnd) return 1;
 
@@ -126,6 +105,10 @@ long long MainWindow::handleMessage(void* hwnd_ptr, unsigned int msg,
                 onShowHistory();
                 return 0;
             }
+            if (id == IDC_BTN_SETTINGS && code == BN_CLICKED) {
+                onShowSettings();
+                return 0;
+            }
             if (id == IDC_BTN_RESET && code == BN_CLICKED) {
                 onResetFilter();
                 return 0;
@@ -147,36 +130,32 @@ long long MainWindow::handleMessage(void* hwnd_ptr, unsigned int msg,
 
 void MainWindow::createControls(void* hwnd_ptr) {
     HWND hwnd = static_cast<HWND>(hwnd_ptr);
-    HFONT font = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
 
-    auto makeCtrl = [&](const wchar_t* cls, const wchar_t* text, DWORD style,
-                        int x, int y, int w, int h, int id) -> HWND {
-        HWND c = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style,
-                                 x, y, w, h, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
-                                 nullptr, nullptr);
-        SendMessageW(c, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
-        return c;
-    };
+    lbl_stats_ = ui::makeControl(hwnd, L"STATIC", L"Вместимость: 50 | Занято: 0 | Свободно: 50", 0, 16, 14, 1020, 22, 0);
+    lbl_shift_ = ui::makeControl(hwnd, L"STATIC", L"Смена: выездов 0 | выручка 0,00 BYN", 0, 16, 40, 1020, 22, 0);
 
-    lbl_stats_ = makeCtrl(L"STATIC", L"Вместимость: 50 | Занято: 0 | Свободно: 50", 0, 16, 14, 960, 22, 0);
-    lbl_shift_ = makeCtrl(L"STATIC", L"Смена: выездов 0 | выручка 0,00 BYN", 0, 16, 40, 960, 22, 0);
+    ui::makeControl(hwnd, L"STATIC", L"Госномер:", 0, 16, 74, 70, 22, 0);
+    edit_plate_ = ui::makeControl(hwnd, L"EDIT", L"", WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 88, 70, 145, 24, IDC_EDIT_PLATE);
 
-    makeCtrl(L"STATIC", L"Госномер:", 0, 16, 74, 72, 22, 0);
-    edit_plate_ = makeCtrl(L"EDIT", L"", WS_BORDER | ES_AUTOHSCROLL, 92, 70, 160, 24, IDC_EDIT_PLATE);
+    ui::makeControl(hwnd, L"STATIC", L"Марка:", 0, 245, 74, 48, 22, 0);
+    edit_brand_ = ui::makeControl(hwnd, L"EDIT", L"", WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 296, 70, 195, 24, IDC_EDIT_BRAND);
 
-    makeCtrl(L"STATIC", L"Марка:", 0, 268, 74, 54, 22, 0);
-    edit_brand_ = makeCtrl(L"EDIT", L"", WS_BORDER | ES_AUTOHSCROLL, 326, 70, 220, 24, IDC_EDIT_BRAND);
+    ui::makeControl(hwnd, L"STATIC", L"Время въезда:", 0, 504, 74, 92, 22, 0);
+    std::wstring init_entry = ui::utf8ToWide(formatIsoMinutes(clock_.nowMinutes()));
+    edit_entry_time_ = ui::makeControl(hwnd, L"EDIT", init_entry.c_str(),
+                                       WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 600, 70, 140, 24, IDC_EDIT_ENTRY_TIME);
 
-    makeCtrl(L"BUTTON", L"Зарегистрировать въезд", BS_PUSHBUTTON, 562, 68, 200, 28, IDC_BTN_ENTRY);
+    ui::makeControl(hwnd, L"BUTTON", L"Зарегистрировать въезд", BS_PUSHBUTTON | WS_TABSTOP,
+                    754, 68, 200, 28, IDC_BTN_ENTRY);
 
-    makeCtrl(L"STATIC", L"Фильтр номера:", 0, 16, 112, 100, 22, 0);
-    edit_filter_ = makeCtrl(L"EDIT", L"", WS_BORDER | ES_AUTOHSCROLL, 120, 108, 200, 24, IDC_EDIT_FILTER);
-    makeCtrl(L"BUTTON", L"Сбросить", BS_PUSHBUTTON, 330, 106, 100, 28, IDC_BTN_RESET);
+    ui::makeControl(hwnd, L"STATIC", L"Фильтр номера:", 0, 16, 112, 100, 22, 0);
+    edit_filter_ = ui::makeControl(hwnd, L"EDIT", L"", WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 120, 108, 200, 24, IDC_EDIT_FILTER);
+    ui::makeControl(hwnd, L"BUTTON", L"Сбросить", BS_PUSHBUTTON | WS_TABSTOP, 330, 106, 100, 28, IDC_BTN_RESET);
 
     HWND lv = CreateWindowExW(
         WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"",
         WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
-        16, 146, 974, 420, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_LIST_ACTIVE)),
+        16, 146, 1030, 420, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_LIST_ACTIVE)),
         nullptr, nullptr);
     ListView_SetExtendedListViewStyle(lv, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
     list_active_ = lv;
@@ -191,13 +170,17 @@ void MainWindow::createControls(void* hwnd_ptr) {
     };
     addCol(0, L"ID", 60);
     addCol(1, L"Госномер", 150);
-    addCol(2, L"Марка", 220);
+    addCol(2, L"Марка", 240);
     addCol(3, L"Время въезда", 170);
-    addCol(4, L"Длительность (мин)", 140);
-    addCol(5, L"Тариф (дн/ноч/сут)", 210);
+    addCol(4, L"Длительность (мин)", 150);
+    addCol(5, L"Тариф (дн/ноч/сут)", 230);
 
-    makeCtrl(L"BUTTON", L"Оформить выезд", BS_PUSHBUTTON, 16, 582, 180, 32, IDC_BTN_EXIT);
-    makeCtrl(L"BUTTON", L"История и сменный отчёт", BS_PUSHBUTTON, 212, 582, 220, 32, IDC_BTN_HISTORY);
+    ui::makeControl(hwnd, L"BUTTON", L"Оформить выезд", BS_PUSHBUTTON | WS_TABSTOP,
+                    16, 582, 180, 32, IDC_BTN_EXIT);
+    ui::makeControl(hwnd, L"BUTTON", L"История и отчёт", BS_PUSHBUTTON | WS_TABSTOP,
+                    212, 582, 190, 32, IDC_BTN_HISTORY);
+    ui::makeControl(hwnd, L"BUTTON", L"Настройки тарифа и мест", BS_PUSHBUTTON | WS_TABSTOP,
+                    418, 582, 210, 32, IDC_BTN_SETTINGS);
 }
 
 void MainWindow::refreshView() {
@@ -206,15 +189,15 @@ void MainWindow::refreshView() {
     s1 << "Вместимость: " << sum.capacity
        << "  |  Занято: " << sum.active_count
        << "  |  Свободно: " << sum.free_spots;
-    SetWindowTextW(static_cast<HWND>(lbl_stats_), utf8ToWide(s1.str()).c_str());
+    SetWindowTextW(static_cast<HWND>(lbl_stats_), ui::utf8ToWide(s1.str()).c_str());
 
     std::ostringstream s2;
     s2 << "Текущая смена: выездов — " << sum.exits_count
        << "  |  выручка — " << formatKopeksByn(sum.revenue_kop) << " BYN"
        << "  |  средняя длительность — " << sum.avg_duration_min << " мин";
-    SetWindowTextW(static_cast<HWND>(lbl_shift_), utf8ToWide(s2.str()).c_str());
+    SetWindowTextW(static_cast<HWND>(lbl_shift_), ui::utf8ToWide(s2.str()).c_str());
 
-    const std::string query = getWindowTextUtf8(static_cast<HWND>(edit_filter_));
+    const std::string query = ui::getWindowTextUtf8(static_cast<HWND>(edit_filter_));
     displayed_ = service_.filterActive(query);
 
     HWND lv = static_cast<HWND>(list_active_);
@@ -230,15 +213,15 @@ void MainWindow::refreshView() {
         item.pszText = id_w.data();
         ListView_InsertItem(lv, &item);
 
-        std::wstring plate_w = utf8ToWide(s.plate);
-        std::wstring brand_w = utf8ToWide(s.brand);
-        std::wstring entry_w = utf8ToWide(formatIsoMinutes(s.entry_min));
+        std::wstring plate_w = ui::utf8ToWide(s.plate);
+        std::wstring brand_w = ui::utf8ToWide(s.brand);
+        std::wstring entry_w = ui::utf8ToWide(formatIsoMinutes(s.entry_min));
         int64_t dur = now >= s.entry_min ? (now - s.entry_min) : 0;
         std::wstring dur_w = std::to_wstring(dur);
         std::string t_str = formatKopeksByn(s.tariff.day_rate_kop) + "/" +
                             formatKopeksByn(s.tariff.night_rate_kop) + "/" +
                             formatKopeksByn(s.tariff.daily_cap_kop);
-        std::wstring tariff_w = utf8ToWide(t_str);
+        std::wstring tariff_w = ui::utf8ToWide(t_str);
 
         ListView_SetItemText(lv, static_cast<int>(i), 1, plate_w.data());
         ListView_SetItemText(lv, static_cast<int>(i), 2, brand_w.data());
@@ -249,20 +232,30 @@ void MainWindow::refreshView() {
 }
 
 void MainWindow::onRegisterEntry() {
-    const std::string plate = getWindowTextUtf8(static_cast<HWND>(edit_plate_));
-    const std::string brand = getWindowTextUtf8(static_cast<HWND>(edit_brand_));
-    const int64_t now = clock_.nowMinutes();
+    const std::string plate = ui::getWindowTextUtf8(static_cast<HWND>(edit_plate_));
+    const std::string brand = ui::getWindowTextUtf8(static_cast<HWND>(edit_brand_));
+    const std::string entry_raw = ui::getWindowTextUtf8(static_cast<HWND>(edit_entry_time_));
 
-    auto res = service_.registerEntry(plate, brand, now);
+    int64_t entry_min = clock_.nowMinutes();
+    if (!entry_raw.empty() && !parseIsoMinutes(entry_raw, entry_min)) {
+        MessageBoxW(static_cast<HWND>(hwnd_),
+                    L"Поле «Время въезда»: введите дату и время в формате YYYY-MM-DDTHH:MM.",
+                    L"Ошибка регистрации въезда", MB_OK | MB_ICONWARNING);
+        return;
+    }
+
+    auto res = service_.registerEntry(plate, brand, entry_min);
     if (!res.ok()) {
-        // REQ-INT-002: понятное сообщение без очистки введённых полей
-        MessageBoxW(static_cast<HWND>(hwnd_), utf8ToWide(res.message).c_str(),
+        // REQ-INT-002: сообщение об ошибке без очистки введённых полей
+        MessageBoxW(static_cast<HWND>(hwnd_), ui::utf8ToWide(res.message).c_str(),
                     L"Ошибка регистрации въезда", MB_OK | MB_ICONWARNING);
         return;
     }
 
     SetWindowTextW(static_cast<HWND>(edit_plate_), L"");
     SetWindowTextW(static_cast<HWND>(edit_brand_), L"");
+    SetWindowTextW(static_cast<HWND>(edit_entry_time_),
+                   ui::utf8ToWide(formatIsoMinutes(clock_.nowMinutes())).c_str());
     refreshView();
 }
 
@@ -276,43 +269,22 @@ void MainWindow::onProcessExit() {
     }
 
     const uint64_t sid = displayed_[static_cast<size_t>(idx)].id;
-    const int64_t now = clock_.nowMinutes();
-    auto preview = service_.previewExit(sid, now);
-    if (!preview.ok()) {
-        MessageBoxW(static_cast<HWND>(hwnd_), utf8ToWide(preview.message).c_str(),
-                    L"Ошибка расчёта", MB_OK | MB_ICONWARNING);
-        return;
+    ExitDialog dlg(service_, clock_, sid);
+    if (dlg.showModal(hwnd_)) {
+        refreshView();
     }
-
-    std::ostringstream oss;
-    oss << "Госномер: " << preview.value.session.plate << "\n"
-        << "Марка: " << preview.value.session.brand << "\n"
-        << "Въезд: " << formatIsoMinutes(preview.value.session.entry_min) << "\n"
-        << "Выезд: " << formatIsoMinutes(preview.value.exit_min) << "\n"
-        << "Длительность: " << preview.value.fee.duration_min << " мин "
-        << "(дн. ч: " << preview.value.fee.day_hours
-        << ", ноч. ч: " << preview.value.fee.night_hours << ")\n"
-        << "Итого к оплате: " << formatKopeksByn(preview.value.fee.fee_kop) << " BYN\n\n"
-        << "Подтвердить оплату и завершить сессию?";
-
-    int ans = MessageBoxW(static_cast<HWND>(hwnd_), utf8ToWide(oss.str()).c_str(),
-                          L"Подтверждение оплаты и выезда", MB_YESNO | MB_ICONQUESTION);
-    if (ans != IDYES) return;
-
-    auto done = service_.completeExit(sid, now);
-    if (!done.ok()) {
-        MessageBoxW(static_cast<HWND>(hwnd_), utf8ToWide(done.message).c_str(),
-                    L"Ошибка сохранения выезда", MB_OK | MB_ICONERROR);
-        return;
-    }
-    refreshView();
 }
 
 void MainWindow::onShowHistory() {
-    const ShiftSummary sum = service_.getShiftSummary();
-    std::string report = ReportExporter::formatShiftReport(sum, "Текущие сутки");
-    MessageBoxW(static_cast<HWND>(hwnd_), utf8ToWide(report).c_str(),
-                L"Сменный отчёт и итоги истории", MB_OK | MB_ICONINFORMATION);
+    HistoryWindow win(service_, clock_);
+    win.showModal(hwnd_);
+}
+
+void MainWindow::onShowSettings() {
+    SettingsDialog dlg(service_);
+    if (dlg.showModal(hwnd_)) {
+        refreshView();
+    }
 }
 
 void MainWindow::onResetFilter() {

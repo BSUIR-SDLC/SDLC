@@ -188,4 +188,41 @@ inline std::string formatKopeksByn(int64_t kop) {
     return std::string(buf);
 }
 
+inline bool parseBynToKopeks(const std::string& raw, int64_t& out_kop) {
+    size_t start = 0;
+    while (start < raw.size() && (raw[start] == ' ' || raw[start] == '\t')) ++start;
+    size_t end = raw.size();
+    while (end > start && (raw[end - 1] == ' ' || raw[end - 1] == '\t')) --end;
+    if (start >= end) return false;
+
+    const std::string s = raw.substr(start, end - start);
+    int64_t rub = 0;
+    int64_t kop = 0;
+    bool seen_sep = false;
+    int frac_digits = 0;
+    int int_digits = 0;
+
+    for (char c : s) {
+        if (c == ',' || c == '.') {
+            if (seen_sep) return false;
+            seen_sep = true;
+            continue;
+        }
+        if (c < '0' || c > '9') return false;
+        if (!seen_sep) {
+            if (int_digits >= 9) return false;
+            rub = rub * 10 + (c - '0');
+            ++int_digits;
+        } else {
+            if (frac_digits >= 2) return false;
+            kop = kop * 10 + (c - '0');
+            ++frac_digits;
+        }
+    }
+    if (int_digits == 0) return false;
+    if (frac_digits == 1) kop *= 10;
+    out_kop = rub * 100 + kop;
+    return true;
+}
+
 } // namespace parkuchet

@@ -247,6 +247,70 @@ void testAtomicFileStorageCrc32AndPerformance() {
     DeleteFileW((test_db + L".tmp").c_str());
 }
 
+void testSettingsValidationRangeReportsAndSerializer() {
+    FakeClock clk(makeEpochMinutes(2026, 12, 8, 10, 0));
+    InMemoryStorage store;
+    TariffCalculator calc;
+    ParkingService svc(store, clk, calc);
+    std::string err;
+    svc.loadInitialState(err);
+
+    // Проверка парсера денежных значений BYN -> копейки
+    int64_t kop = 0;
+    bool parse_ok = parseBynToKopeks("2,50", kop) && kop == 250 &&
+                    parseBynToKopeks("15.5", kop) && kop == 1550 &&
+                    parseBynToKopeks("0", kop) && kop == 0 &&
+                    !parseBynToKopeks("-1,00", kop) && !parseBynToKopeks("abc", kop);
+    check(parse_ok, "UI/Core: разбор денежных сумм BYN в целые копейки без погрешностей");
+
+    // Регистрируем 2 авто и проверяем запрет снижения вместимости ниже active.size() (BR-P02)
+    auto s1 = svc.registerEntry("1111 AA-7", "Audi A4", makeEpochMinutes(2026, 12, 8, 8, 0));
+    auto s2 = svc.registerEntry("2222 BB-7", "BMW X3", makeEpochMinutes(2026, 12, 8, 9, 0));
+    check(s1.ok() && s2.ok(), "F04: регистрация двух активных сессий для проверки настроек");
+
+    Settings bad_cap = svc.getSettings();
+    bad_cap.capacity = 1;
+    check(!svc.updateSettings(bad_cap).ok() && svc.updateSettings(bad_cap).code == ErrorCode::InvalidSettings,
+          "BR-P02 / F09: запрет снижения вместимости меньше числа занятых мест");
+
+    Settings bad_grace = svc.getSettings();
+    bad_grace.tariff.grace_min = 65;
+    check(!svc.updateSettings(bad_grace).ok(),
+          "REQ-FUNC-013 / F09: отказ при льготном периоде > 60 мин");
+
+    // Откат настроек при сбое saveAtomic
+    Settings valid_next = svc.getSettings();
+    valid_next.capacity = 80;
+    store.fail_next_save = true;
+    auto fail_set = svc.updateSettings(valid_next);
+    check(!fail_set.ok() && fail_set.code == ErrorCode::StorageError && svc.getSettings().capacity == 50,
+          "REQ-REL-001 / F09: откат updateSettings при сбое файлового хранилища");
+    store.fail_next_save = false;
+
+    // Завершаем выезды в разные даты и проверяем фильтрацию периода + совпадение отчёта (F08, F10, F14)
+    clk.set(makeEpochMinutes(2026, 12, 8, 10, 30)); // 150 мин -> 3 дн. ч = 6,00 BYN
+    auto e1 = svc.completeExit(s1.value.id, clk.nowMinutes());
+    clk.set(makeEpochMinutes(2026, 12, 9, 10, 0));  // 25 ч (09:00 -> 10:00 след. дня): 15,00 (потолок) + 2,00 = 17,00 BYN
+    auto e2 = svc.completeExit(s2.value.id, clk.nowMinutes());
+    check(e1.ok() && e2.ok() && e1.value.fee_kop == 600 && e2.value.fee_kop == 1700,
+          "F06 / F13: завершение двух сессий (дневная и многосуточная с потолком)");
+
+    int64_t day1_from = makeEpochMinutes(2026, 12, 8, 0, 0);
+    int64_t day1_to = makeEpochMinutes(2026, 12, 8, 23, 59);
+    auto h_day1 = svc.getHistoryByRange(day1_from, day1_to);
+    auto sum_day1 = svc.getSummaryForRange(day1_from, day1_to);
+    std::string rep_day1 = ReportExporter::formatShiftReport(sum_day1, "2026-12-08");
+    check(h_day1.size() == 1 && sum_day1.exits_count == 1 && sum_day1.revenue_kop == 600 &&
+          rep_day1.find("6,00 BYN") != std::string::npos,
+          "F08 / F10 / F14: фильтрация истории по диапазону дат и совпадение выручки со сменным отчётом");
+
+    // Проверка отклонения неизвестной версии схемы в deserializeState
+    ParkingState bad_out{};
+    std::string parse_err;
+    bool bad_ver = deserializeState("PARKUCHET-DB|99\nCRC32|00000000\n", bad_out, parse_err);
+    check(!bad_ver, "ADR-0002: отклонение файла parkuchet.db с неподдерживаемой версией схемы");
+}
+
 } // namespace
 
 int main() {
@@ -256,6 +320,7 @@ int main() {
     testNightTariffAndDailyCap();
     testEntryValidationDuplicateCapacityAndSnapshot();
     testAtomicFileStorageCrc32AndPerformance();
+    testSettingsValidationRangeReportsAndSerializer();
     std::cout << "=== Итого: пройдено " << g_passed << ", провалено " << g_failed << " ===\n";
     return g_failed == 0 ? 0 : 1;
 }

@@ -19,6 +19,7 @@ private:
     void onRegisterEntry();
     void onProcessExit();
     void onShowHistory();
+    void onShowSettings();
     void onResetFilter();
 
     ParkingService& service_;
@@ -29,6 +30,7 @@ private:
     void* lbl_shift_ = nullptr;
     void* edit_plate_ = nullptr;
     void* edit_brand_ = nullptr;
+    void* edit_entry_time_ = nullptr;
     void* edit_filter_ = nullptr;
     void* list_active_ = nullptr;
     std::vector<Session> displayed_;

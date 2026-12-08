@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Генератор PNG-изображений поведенческих UML-диаграмм «ПаркУчёт» из PlantUML через Kroki API.
+// Генератор PNG-изображений поведенческих и структурных UML-диаграмм «ПаркУчёт» из PlantUML через Kroki API.
 // Запуск из корня репозитория: node docs/tools/render-uml.mjs
 
 import fs from 'node:fs';
@@ -20,6 +20,9 @@ const jobs = [
   { src: 'activity.puml', dst: 'activity.png' },
   { src: 'state.puml', dst: 'state.png' },
   { src: 'sequence.puml', dst: 'sequence.png' },
+  { src: 'class.puml', dst: 'class.png' },
+  { src: 'component.puml', dst: 'component.png' },
+  { src: 'deployment.puml', dst: 'deployment.png' },
 ];
 
 function renderPlantUml(sourceText) {

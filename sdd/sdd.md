@@ -2,13 +2,13 @@
 
 Для «ПаркУчёт» — системы учёта автомобилей на платной автостоянке
 
-Версия 1.1
+Версия 1.2
 
 Подготовил Кузьминчук М. Ю., гр. 434701
 
 БГУИР, факультет компьютерных систем и сетей, кафедра электронных вычислительных машин
 
-2026-12-07
+2026-12-08
 
 ## Оглавление
 
@@ -35,6 +35,7 @@
 | Кузьминчук М. Ю. | 2026-11-28 | Правки по итогам 1-го раунда согласования с заказчиком (Коньков Я. А.): пересмотр приоритетов `SYS-10`, `SYS-11`, `SYS-13`, план v2 | 0.2 |
 | Кузьминчук М. Ю. | 2026-11-30 | Правки по итогам 2-го раунда согласования: добавлены `SYS-14` (ночной тариф и суточный потолок) и `SYS-15` (экспорт CSV и сменный отчёт), перенос `SYS-13` в версию 1.1, добавлено `ADR-0005` (слоистая архитектура под подключение junior), согласован план v3 | 1.0 |
 | Кузьминчук М. Ю. | 2026-12-07 | ЛР5: добавлены поведенческие UML-модели PlantUML (`011-usecase`, `012-activity`), обновлены `008-interaction` (диаграмма последовательности) и `009-state` (пятисостоятельный автомат `Session`), добавлены глоссарий, доп. спецификации и запись `ADR-0006` | 1.1 |
+| Кузьминчук М. Ю. | 2026-12-08 | ЛР6: добавлены структурные UML-модели PlantUML — диаграмма классов (`003-logical`), диаграмма компонентов (`002-composition`) и диаграмма развёртывания (`010-deployment`), добавлена запись `ADR-0007`, завершены модальные окна UI и 29 автотестов C++17 | 1.2 |
 
 ---
 
@@ -70,15 +71,15 @@
 - ISO/IEC/IEEE 29148:2018. Systems and software engineering — Life cycle processes — Requirements engineering (нормативная).
 - Закон Республики Беларусь от 07.05.2021 № 99-З «О защите персональных данных» (нормативная).
 - Спецификация требований к ПО «ПаркУчёт» (версия 0.3): [`../srs/srs.md`](../srs/srs.md) (нормативная).
-- Записи архитектурных решений (MADR 4.0): [`../adr/0001-tariff-engine-module.md`](../adr/0001-tariff-engine-module.md), [`../adr/0002-atomic-file-storage.md`](../adr/0002-atomic-file-storage.md), [`../adr/0003-minimal-data-privacy.md`](../adr/0003-minimal-data-privacy.md), [`../adr/0004-winapi-ui.md`](../adr/0004-winapi-ui.md), [`../adr/0005-layered-architecture.md`](../adr/0005-layered-architecture.md), [`../adr/0006-uml-dynamic-behavior.md`](../adr/0006-uml-dynamic-behavior.md) (нормативная).
+- Записи архитектурных решений (MADR 4.0): [`../adr/0001-tariff-engine-module.md`](../adr/0001-tariff-engine-module.md), [`../adr/0002-atomic-file-storage.md`](../adr/0002-atomic-file-storage.md), [`../adr/0003-minimal-data-privacy.md`](../adr/0003-minimal-data-privacy.md), [`../adr/0004-winapi-ui.md`](../adr/0004-winapi-ui.md), [`../adr/0005-layered-architecture.md`](../adr/0005-layered-architecture.md), [`../adr/0006-uml-dynamic-behavior.md`](../adr/0006-uml-dynamic-behavior.md), [`../adr/0007-uml-static-structure.md`](../adr/0007-uml-static-structure.md) (нормативная).
 - Глоссарий проекта и дополнительные спецификации (ЛР5): [`../docs/glossary.md`](../docs/glossary.md), [`../docs/supplementary-spec.md`](../docs/supplementary-spec.md) (нормативная).
-- Модели динамического поведения UML 2.5 (PlantUML): [`../docs/uml/use-case.puml`](../docs/uml/use-case.puml), [`../docs/uml/activity.puml`](../docs/uml/activity.puml), [`../docs/uml/state.puml`](../docs/uml/state.puml), [`../docs/uml/sequence.puml`](../docs/uml/sequence.puml); скрипт рендеринга [`../docs/tools/render-uml.mjs`](../docs/tools/render-uml.mjs) (справочная).
+- Модели динамического поведения и статической структуры UML 2.5 (PlantUML): [`../docs/uml/use-case.puml`](../docs/uml/use-case.puml), [`../docs/uml/activity.puml`](../docs/uml/activity.puml), [`../docs/uml/state.puml`](../docs/uml/state.puml), [`../docs/uml/sequence.puml`](../docs/uml/sequence.puml), [`../docs/uml/class.puml`](../docs/uml/class.puml), [`../docs/uml/component.puml`](../docs/uml/component.puml), [`../docs/uml/deployment.puml`](../docs/uml/deployment.puml); скрипт рендеринга [`../docs/tools/render-uml.mjs`](../docs/tools/render-uml.mjs) (справочная).
 - План реализации и расчёты трудоёмкости: [`plan.md`](plan.md) и скрипт [`tools/plan.mjs`](tools/plan.mjs) (справочная).
 - Журнал двух раундов согласования с заказчиком: [`correspondence.md`](correspondence.md) (справочная).
 
 ### 1.5 Обзор документа {#15-document-overview}
 
-Раздел 2 определяет интересы стейкхолдеров и выбранные точки зрения (viewpoints) согласно ISO/IEC/IEEE 1016. Раздел 3 содержит 12 проектных представлений (`001-context` … `012-activity`), детализирующих статическую архитектуру и динамическое поведение системы в нотации UML 2.5 до уровня реализации. Раздел 4 сводит шесть ключевых архитектурных решений со ссылками на полные документы ADR. Раздел 5 содержит приложение А (реестр системных требований `SYS-01`…`SYS-20` с приоритетами и трассировкой) и приложение Б (ссылку на план реализации и переписку с заказчиком).
+Раздел 2 определяет интересы стейкхолдеров и выбранные точки зрения (viewpoints) согласно ISO/IEC/IEEE 1016. Раздел 3 содержит 12 проектных представлений (`001-context` … `012-activity`), детализирующих статическую структуру (диаграммы классов, компонентов и развёртывания) и динамическое поведение системы в нотации UML 2.5 до уровня реализации. Раздел 4 сводит семь ключевых архитектурных решений со ссылками на полные документы ADR. Раздел 5 содержит приложение А (реестр системных требований `SYS-01`…`SYS-20` с приоритетами и трассировкой) и приложение Б (ссылку на план реализации и переписку с заказчиком).
 
 ---
 
@@ -127,55 +128,62 @@
 
 ---
 
-### 002-composition — Композиция модулей и граф зависимостей
+### 002-composition — Композиция модулей и диаграмма компонентов UML (обновлено в v1.2)
 
 - **ID**: `002-composition`
-- **Title**: Слоистая декомпозиция модулей и направления зависимостей
+- **Title**: Слоистая декомпозиция подсистем, интерфейсные контракты и граф зависимостей
 - **Viewpoint**: Композиция / Зависимости
 - **Representation**:
 
-Система разбита на пять целей CMake со строго направленным ациклическим графом зависимостей (обратные зависимости запрещены на уровне `CMakeLists.txt`):
+Система разбита на пять целей CMake со строго направленным ациклическим графом зависимостей (обратные зависимости запрещены на уровне `CMakeLists.txt`). В версии 1.2 компонентная архитектура формализована диаграммой компонентов UML 2.5 ([`../docs/uml/component.puml`](../docs/uml/component.puml), [`../docs/images/component.png`](../docs/images/component.png)) с явным выделением подсистем (`<<subsystem>>`), внутренних компонентов и предоставляемых/используемых интерфейсов (`IParkingFacade`, `IReportExport`, `ITariffCalculator`, `IStorage`, `IClock`):
 
-1. **`core` (`parkuchet_core`, статическая библиотека, чистый C++17 без `<windows.h>`)** — сущности (`Session`, `HistoryRecord`, `TariffSnapshot`, `Settings`, `ShiftSummary`), фасад `ParkingService`, расчёт тарифа `TariffCalculator` (`ITariffCalculator`), форматтер CSV и текстового отчёта `ReportExporter`, интерфейсы `IStorage` и `IClock`, вычисление `CRC32`.
+1. **`core` (`parkuchet_core`, статическая библиотека, чистый C++17 без `<windows.h>`)** — сущности (`Session`, `HistoryRecord`, `TariffSnapshot`, `Settings`, `ShiftSummary`), фасад `ParkingService`, расчёт тарифа `TariffCalculator` (`ITariffCalculator`), форматтер CSV и текстового отчёта `ReportExporter`, интерфейсы `IStorage` и `IClock`, сериализация и вычисление `CRC32`.
 2. **`platform` (`parkuchet_platform`, статическая библиотека, C++17 + WinAPI)** — реализация `FileStorage : IStorage` (сериализация `parkuchet.db`, `CreateFileW`, `FlushFileBuffers`, `ReplaceFileW`, резервная копия `.bak`), `SystemClock : IClock`, `SingleInstanceGuard` (именованный мьютекс).
 3. **`ui` (`parkuchet_ui`, статическая библиотека, WinAPI + Common Controls v6)** — четыре оконных класса (`MainWindow`, `ExitDialog`, `HistoryWindow`, `SettingsDialog`), виртуальный `SysListView32` (`LVS_OWNERDATA`), вызовы `GetSaveFileNameW` и `PrintDlgW`. Зависит **только** от `core`.
 4. **`app` (`ParkUchet.exe`, исполняемый файл)** — точка входа `wWinMain`, композиция зависимостей (`SystemClock`, `FileStorage`, `TariffCalculator`, `ParkingService`, `MainWindow`), проверка единственного экземпляра.
-5. **`tests` (`ParkUchet.Tests.exe`, консольный раннер тестов)** — модульные тесты `core` с подменой `FakeClock` и `InMemoryStorage`, а также интеграционные тесты атомарного хранения и нагрузки на 10 000 записей (`platform`). Не зависит от `ui`.
+5. **`tests` (`ParkUchet.Tests.exe`, консольный раннер, 29 автотестов)** — модульные тесты `core` с подменой `FakeClock` и `InMemoryStorage`, а также интеграционные тесты атомарного хранения и нагрузки на 10 000 записей (`platform`). Не зависит от `ui`.
 
-![Компонентная архитектура системы «ПаркУчёт»](images/sdd-components.png)
+![UML-диаграмма компонентов системы «ПаркУчёт»](../docs/images/component.png)
 
-- **More Information**: Реализует `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`. Связанные решения: `001-tariff-engine-module`, `004-winapi-ui`, `005-layered-architecture`.
+- **More Information**: Реализует `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-PORT-001`. Связанные решения: `001-tariff-engine-module`, `004-winapi-ui`, `005-layered-architecture`, `007-uml-static-structure`.
 
 ---
 
-### 003-logical — Логическая структура классов и паттерны
+### 003-logical — Логическая структура и диаграмма классов UML (обновлено в v1.2)
 
 - **ID**: `003-logical`
-- **Title**: Ключевые типы, интерфейсы и паттерны проектирования
+- **Title**: UML-диаграмма классов, интерфейсов и паттернов проектирования
 - **Viewpoint**: Логическое представление / Паттерны
 - **Representation**:
+
+Полная статическая структура классов, интерфейсов, атрибутов, конструкторов, операций и связей (реализация `..|>`, композиция `*--`, агрегация `o--`, ассоциация `-->`, зависимость `<<use>>`) по пакетам `parkuchet_ui`, `parkuchet_core` и `parkuchet_platform` представлена на UML-диаграмме классов ([`../docs/uml/class.puml`](../docs/uml/class.puml), [`../docs/images/class.png`](../docs/images/class.png)):
+
+![UML-диаграмма классов системы «ПаркУчёт»](../docs/images/class.png)
 
 | Класс / интерфейс | Модуль | Ответственность |
 |-------------------|--------|-----------------|
 | `TariffSnapshot` | `core` | Неизменяемый снимок тарифа на момент въезда: `day_rate_kop`, `night_rate_kop`, `daily_cap_kop`, `grace_min` |
-| `Session` | `core` | Активная сессия: `id`, `plate` (верхний регистр), `brand`, `entry_time` (UTC/локальные минуты), `TariffSnapshot` |
-| `HistoryRecord` | `core` | Завершённая сессия: поля `Session` + `exit_time`, `duration_min`, `day_hours`, `night_hours`, `fee_kop` |
+| `Session` | `core` | Активная сессия: `id`, `plate` (верхний регистр), `brand`, `entry_min`, `TariffSnapshot` |
+| `HistoryRecord` | `core` | Завершённая сессия: поля `Session` + `exit_min`, `duration_min`, `day_hours`, `night_hours`, `fee_kop` |
 | `Settings` | `core` | Текущие настройки стоянки: `capacity` (1..10 000) и действующий `TariffSnapshot` |
-| `ShiftSummary` | `core` | Сводка за текущую смену (00:00–23:59 или за период): `active_count`, `free_spots`, `exits_count`, `revenue_kop`, `avg_duration_min` |
-| `ITariffCalculator` / `TariffCalculator` | `core` | Расчёт `FeeBreakdown` по `entry_time`, `exit_time` и `TariffSnapshot` (в копейках) |
-| `IStorage` / `FileStorage` | `core` / `platform` | Контракт `load(State&)` и `saveAtomic(const State&)` |
-| `IClock` / `SystemClock` | `core` / `platform` | Получение текущего системного времени с точностью до минуты |
-| `ParkingService` | `core` | Фасад домена: `registerEntry`, `previewExit`, `completeExit`, `filterActive`, `getHistory`, `getShiftSummary`, `updateSettings` |
-| `ReportExporter` | `core` | Сериализация выборки истории в CSV (UTF-8 + BOM, «;») и текст сменного отчёта |
+| `ParkingState` | `core` | Корневой агрегат состояния: `next_id`, `settings`, `active`, `history` |
+| `ShiftSummary` | `core` | Сводка за текущую смену или период: `capacity`, `active_count`, `free_spots`, `exits_count`, `revenue_kop`, `avg_duration_min` |
+| `ITariffCalculator` / `TariffCalculator` | `core` | Расчёт `FeeBreakdown` по `entry_min`, `exit_min` и `TariffSnapshot` (в целых копейках) |
+| `IStorage` / `FileStorage` | `core` / `platform` | Контракт `load(ParkingState&, string&)` и `saveAtomic(const ParkingState&, string&)` |
+| `IClock` / `SystemClock` | `core` / `platform` | Получение текущего локального времени с точностью до минуты |
+| `ParkingService` | `core` | Фасад домена: `registerEntry`, `previewExit`, `completeExit`, `filterActive`, `getHistoryByRange`, `getShiftSummary`, `updateSettings` |
+| `Serializer` / `ReportExporter` | `core` | Утилиты сериализации `parkuchet.db` (с `CRC32`), экспорта CSV (UTF-8 BOM) и текстового сменного отчёта |
+| `SingleInstanceGuard` | `platform` | RAII-обёртка именованного мьютекса `Local\ParkUchetSingleInstance` |
+| `MainWindow`, `ExitDialog`, `HistoryWindow`, `SettingsDialog` | `ui` | Четыре оконных класса WinAPI + Common Controls v6 (`LVS_OWNERDATA`, `GetSaveFileNameW`, `PrintDlgW`) |
 
 Применяемые паттерны проектирования:
 - **Фасад (`ParkingService`)** — единая точка входа для слоя `ui`, инкапсулирующая проверки инвариантов, вызов `ITariffCalculator` и атомарное сохранение в `IStorage`.
 - **Стратегия (`ITariffCalculator`)** — изолирует правило тарификации (дневной/ночной час, суточный потолок), позволяя менять или расширять тариф без изменения `ParkingService`.
 - **Инверсия зависимостей (`IStorage`, `IClock`)** — отвязывает ядро от диска и системных часов для детерминированного модульного тестирования.
-- **RAII (`FileHandle`, `MutexGuard`)** — гарантированное закрытие дескрипторов Windows (`HANDLE`) при любом пути возврата или исключении.
+- **RAII (`SingleInstanceGuard`, закрытие `HANDLE`)** — гарантированное освобождение системных ресурсов Windows при любом пути возврата.
 - **Снимок значения (`TariffSnapshot`)** — фиксирует тариф в момент въезда и защищает активные сессии от последующей правки настроек.
 
-- **More Information**: Реализует `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-FUNC-001…016`. Связанные решения: `001-tariff-engine-module`, `005-layered-architecture`.
+- **More Information**: Реализует `REQ-MAINT-001`, `REQ-REUSE-001`, `REQ-FUNC-001…016`. Связанные решения: `001-tariff-engine-module`, `005-layered-architecture`, `007-uml-static-structure`.
 
 ---
 
@@ -336,22 +344,26 @@ CRC32|A47E9C12
 
 ---
 
-### 010-deployment — Сборка и развёртывание
+### 010-deployment — Сборка и диаграмма развёртывания UML (обновлено в v1.2)
 
 - **ID**: `010-deployment`
-- **Title**: Конфигурация сборки, артефакты поставки и каталог данных
-- **Viewpoint**: Развёртывание
+- **Title**: UML-диаграмма развёртывания, конфигурация сборки, артефакты поставки и манифестация
+- **Viewpoint**: Развёртывание (Deployment Viewpoint)
 - **Representation**:
+
+Топология узлов исполнения, физические артефакты поставки и их манифестация (`<<manifest>>`) в логические компоненты формализованы UML-диаграммой развёртывания ([`../docs/uml/deployment.puml`](../docs/uml/deployment.puml), [`../docs/images/deployment.png`](../docs/images/deployment.png)):
+
+![UML-диаграмма развёртывания системы «ПаркУчёт»](../docs/images/deployment.png)
 
 Сборка выполняется из каталога `project/` средствами CMake (3.20+) и компилятора MSVC (Visual Studio 2022, стандарт C++17, архитектура x64, статическая линковка рантайма `/MT` для конфигурации `Release`).
 
 Артефакты сборки:
-- `ParkUchet.exe` — единственный файл поставки для рабочего места оператора (встроенный манифест Common Controls v6 и DPI-awareness). Установщик и права администратора Windows не требуются (`REQ-PORT-001`).
-- `ParkUchet.Tests.exe` — консольный набор модульных и интеграционных тестов (используется разработчиками при сборке и ревью, заказчику не поставляется).
+- `ParkUchet.exe` (~361 КБ) — единственный файл поставки для рабочего места оператора, манифестирующий компоненты `parkuchet_ui`, `parkuchet_core` и `parkuchet_platform`. Установщик, сетевые подключения и права администратора Windows не требуются (`REQ-PORT-001`, `REQ-INT-004`).
+- `ParkUchet.Tests.exe` (~381 КБ) — консольный набор 29 модульных и интеграционных тестов, манифестирующий `parkuchet_core` и `parkuchet_platform` (запускается в среде разработки, заказчику не поставляется).
 
-Каталог данных пользователя: `%LOCALAPPDATA%\ParkUchet\` (создаётся автоматически при первом запуске с настройками по умолчанию: вместимость 50 мест, дневная ставка 2,00 BYN/ч, ночная ставка 1,00 BYN/ч, суточный потолок 15,00 BYN, льготный период 10 мин). В каталоге размещаются `parkuchet.db` и автоматическая резервная копия `parkuchet.db.bak`. Выгружаемые CSV-файлы сохраняются в папку, выбранную оператором.
+Каталог данных пользователя: `%LOCALAPPDATA%\ParkUchet\` (создаётся автоматически при первом запуске с настройками по умолчанию: вместимость 50 мест, дневная ставка 2,00 BYN/ч, ночная ставка 1,00 BYN/ч, суточный потолок 15,00 BYN, льготный период 10 мин). В каталоге размещаются `parkuchet.db`, временный буфер `parkuchet.db.tmp` и резервная копия `parkuchet.db.bak`. Выгружаемые CSV-файлы сохраняются в папку, выбранную оператором; сменный отчёт отправляется на локальный принтер поста через `Win32 GDI / PrintDlgW`.
 
-- **More Information**: Реализует `REQ-PORT-001`, `REQ-INT-004`, раздел 3.5 SRS. Связанные решения: `002-atomic-file-storage`, `004-winapi-ui`, `005-layered-architecture`.
+- **More Information**: Реализует `REQ-PORT-001`, `REQ-INT-004`, раздел 3.5 SRS. Связанные решения: `002-atomic-file-storage`, `004-winapi-ui`, `005-layered-architecture`, `007-uml-static-structure`.
 
 ---
 
@@ -442,6 +454,15 @@ CRC32|A47E9C12
 - **Options**: (1) Ручные бинарные схемы в графических редакторах и упрощённый 3-состоятельный автомат; (2) декларативные модели PlantUML («Diagrams as Code»), 5-состоятельный конечный автомат `Session` и сквозная трассировка в `SDD v1.1`.
 - **Outcome**: Выбранный вариант: «Декларативные модели PlantUML и 5-состоятельный конечный автомат `Session`», потому что текстовые диаграммы ревьюятся в Git, воспроизводимо рендерятся скриптом `docs/tools/render-uml.mjs` и напрямую верифицируются модульными тестами `ParkUchet.Tests.exe`.
 - **More Information**: Полная запись — [`../adr/0006-uml-dynamic-behavior.md`](../adr/0006-uml-dynamic-behavior.md).
+
+### 007-uml-static-structure — Статическая UML-модель (классы, компоненты, развёртывание)
+
+- **ID**: `007-uml-static-structure`
+- **Title**: Моделирование статической структуры на языке PlantUML (диаграммы классов, компонентов и развёртывания) и сквозная связь с динамическими моделями и сборкой CMake
+- **Context**: При завершении реализации основного функционала по плану v3 (итерации I4–I5: модальные окна `ExitDialog`, `HistoryWindow`, `SettingsDialog`, экспорт CSV, печать `PrintDlgW`, статический `/MT`) необходимо формализовать статическую структуру системы в нотации UML 2.5 и связать её с поведенческой моделью ЛР5 и кодом `project/`.
+- **Options**: (1) Оставить упрощённую блок-схему компонентов и таблицы из ЛР4; (2) разработать три формальные структурные UML 2.5 диаграммы на PlantUML (`class.puml`, `component.puml`, `deployment.puml`) и обновить `SDD v1.2`.
+- **Outcome**: Выбранный вариант: «Три формальные структурные диаграммы PlantUML в `SDD v1.2`», потому что он завершает полную 7-диаграммную модель UML 2.5 под единым генератором `docs/tools/render-uml.mjs` и документально подтверждает слоистую изоляцию `ADR-0005` и портативность `ParkUchet.exe` (`/MT`).
+- **More Information**: Полная запись — [`../adr/0007-uml-static-structure.md`](../adr/0007-uml-static-structure.md).
 
 ---
 

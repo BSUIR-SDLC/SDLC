@@ -5,6 +5,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Статическая линковка рантайма MSVC (/MT в Release) для поставки одним EXE без сторонних DLL (ADR-0004, REQ-PORT-001)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # 1. Изолированное бизнес-ядро (чистый C++17, БЕЗ <windows.h>, ADR-0005)
 add_library(parkuchet_core STATIC
     src/core/types.h
@@ -36,8 +39,15 @@ target_compile_definitions(parkuchet_platform PRIVATE UNICODE _UNICODE NOMINMAX)
 
 # 3. Слой пользовательского интерфейса WinAPI + Common Controls v6 (зависит только от core, ADR-0004/0005)
 add_library(parkuchet_ui STATIC
+    src/ui/ui_utils.h
     src/ui/main_window.h
     src/ui/main_window.cpp
+    src/ui/exit_dialog.h
+    src/ui/exit_dialog.cpp
+    src/ui/history_window.h
+    src/ui/history_window.cpp
+    src/ui/settings_dialog.h
+    src/ui/settings_dialog.cpp
 )
 target_link_libraries(parkuchet_ui PUBLIC parkuchet_core PRIVATE user32 gdi32 comctl32 comdlg32)
 target_compile_definitions(parkuchet_ui PRIVATE UNICODE _UNICODE NOMINMAX)
