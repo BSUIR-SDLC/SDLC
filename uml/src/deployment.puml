@@ -1,0 +1,50 @@
+@startuml deployment
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 140
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam ArrowColor #333333
+skinparam nodeBackgroundColor white
+skinparam artifactBackgroundColor white
+skinparam componentBackgroundColor white
+skinparam databaseBackgroundColor white
+skinparam nodeBorderColor #333333
+skinparam artifactBorderColor #333333
+skinparam componentBorderColor #333333
+skinparam databaseBorderColor #333333
+skinparam nodesep 40
+skinparam ranksep 90
+left to right direction
+
+node "<<device>>\nУстройство посетителя\n(смартфон / ПК)" as Device {
+  node "<<executionEnvironment>>\nВеб-браузер\n(Chrome, Firefox, Safari, Edge)" as Browser {
+    artifact "<<artifact>>\nбандл: index.html,\nassets/index-[hash].js,\nassets/index-[hash].css" as bundle
+    component "<<component>>\nEventPass Client" as ClientComp
+    component "<<component>>\nMockApi\n(только при разработке)" as MockComp
+  }
+}
+
+node "<<device>>\nВиртуальный хост" as Host {
+  node "<<executionEnvironment>>\nDocker: alpine-nginx" as Docker {
+    artifact "<<artifact>>\nnginx.conf" as conf
+    artifact "<<artifact>>\ndist/ (сборка Vite)" as dist
+  }
+}
+
+node "<<device>>\nСервер приложений" as AppSrv {
+  node "<<executionEnvironment>>\nBackend-платформа" as Backend {
+    component "<<component>>\nTicket Service API" as TicketSvc
+    component "<<component>>\nAuth Service" as AuthSvc
+  }
+}
+
+database "<<database>>\nБД билетов и броней" as DB
+
+bundle ..> ClientComp : <<manifest>>
+ClientComp ..> MockComp : <<use>>
+
+Device -- Host : HTTPS :443\n(загрузка бандла)
+Device -- AppSrv : HTTPS :443\n(REST/JSON)
+AppSrv -- DB : TCP/SQL
+@enduml

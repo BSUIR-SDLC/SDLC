@@ -1,0 +1,76 @@
+@startuml class-data
+!include _skin.iuml
+
+class EventItem {
+  + id: string
+  + title: string
+  + city: string
+  + venue: string
+  + category: Category
+  + date: string
+  + description: string
+}
+
+class TicketType {
+  + id: string
+  + name: string
+  + priceMinor: number
+  + free: number
+}
+
+enum Category {
+  concert
+  theatre
+  sport
+  exhibition
+  conference
+}
+
+class Filters {
+  + query: string
+  + city: string
+  + category: Category | ''
+  + dateFrom: string
+  + dateTo: string
+  + priceMinMinor: number | null
+  + priceMaxMinor: number | null
+}
+
+class Cart <<type>> {
+  readonly CartLine[]
+}
+
+class CartLine {
+  + eventId: string
+  + ticketTypeId: string
+  + eventTitle: string
+  + ticketName: string
+  + unitPriceMinor: number
+  + quantity: number
+  + maxAvailable: number
+}
+
+class Error <<JavaScript>> {
+  + name: string
+  + message: string
+}
+
+class CartError {
+  + code: CartErrorCode {readOnly}
+  + CartError(code: CartErrorCode,\n    message: string)
+}
+
+enum CartErrorCode {
+  INVALID_QUANTITY
+  NO_SEATS
+  NOT_IN_CART
+}
+
+EventItem *-- "0..*" TicketType : ticketTypes
+EventItem --> "1" Category
+Filters --> "0..1" Category
+Cart *-- "0..*" CartLine : lines
+Error <|-- CartError
+CartError --> "1" CartErrorCode
+CartLine ..> TicketType : <<ref>> ticketTypeId
+@enduml

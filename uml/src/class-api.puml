@@ -1,0 +1,72 @@
+@startuml class-api
+!include _skin.iuml
+
+interface EventApi <<interface>> {
+  + listEvents(): EventItem[]
+  + reserve(sessionId: string, items: ReserveItem[]): Reservation
+  + getReservation(sessionId: string): Reservation
+  + release(sessionId: string): void
+}
+
+class MockApi {
+  - sessions: Map<string, Session>
+  - seq: number = 0
+  - events: EventItem[]
+  {field} - now: () => number
+  + MockApi(events: EventItem[], now: () => number)
+  + listEvents(): EventItem[]
+  + reserve(sessionId: string, items: ReserveItem[]): Reservation
+  + getReservation(sessionId: string): Reservation
+  + release(sessionId: string): void
+  - toReservation(s: Session): Reservation
+  - sweep(): void
+  - findType(eventId: string, ticketTypeId: string): TicketType
+  - available(eventId: string, ticketTypeId: string,\n    exceptSession: string): number
+}
+
+class Session <<private>> {
+  - id: string
+  - expiresAtMs: number
+}
+
+class ReserveItem {
+  + eventId: string
+  + ticketTypeId: string
+  + quantity: number
+}
+
+class Reservation {
+  + id: string
+  + expiresAt: string
+  + serverTime: string
+}
+
+class Error <<JavaScript>> {
+  + name: string
+  + message: string
+}
+
+class ApiError {
+  + status: number {readOnly}
+  + code: string {readOnly}
+  + ApiError(status: number, code: string,\n    message: string)
+}
+
+class EventItem
+class TicketType
+
+EventApi <|.. MockApi
+MockApi *-- "0..*" Session : sessions
+Session *-- "0..*" ReserveItem : items
+MockApi o-- "0..*" EventItem : events
+EventItem *-- "0..*" TicketType : ticketTypes
+Error <|-- ApiError
+
+MockApi ..> Reservation : <<create>>
+MockApi ..> ApiError : <<throw>>
+
+note right of EventItem
+  Поля EventItem и TicketType —
+  на рисунке «Модель данных».
+end note
+@enduml

@@ -1,0 +1,62 @@
+@startuml component
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 140
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam ArrowColor #333333
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam nodesep 30
+skinparam ranksep 70
+left to right direction
+
+component "<<subsystem>>\nEventPass Client (SPA)" as Client {
+  portout "REST" as pREST
+
+  component "<<subsystem>>\nUI (src/ui)" as UI {
+    component "App" as App
+    component "CatalogView" as CatalogView
+    component "FilterPanel" as FilterPanel
+    component "CartView" as CartView
+  }
+
+  component "<<subsystem>>\nDomain (src/domain)" as Domain {
+    component "catalog" as catalog
+    component "cart" as cart
+    component "promo" as promo
+    component "reservation" as reservation
+  }
+
+  component "<<subsystem>>\nAPI layer (src/api)" as ApiLayer {
+    component "MockApi\n<<development>>" as MockApi
+    component "ApiClientLayer\n<<planned>>" as ApiClient
+  }
+}
+
+component "<<external>>\nTicket Service API" as Ticket
+
+' --- внутренняя структура UI ---
+App ..> CatalogView
+App ..> CartView
+CatalogView ..> FilterPanel
+
+' --- assembly connectors: потребитель -(0- поставщик ---
+CatalogView -(0- catalog : ICatalog
+FilterPanel -(0- catalog : ICatalog
+CartView -(0- cart : ICart
+CartView -(0- promo : IPromo
+CartView -(0- reservation : IReservationTimer
+App -(0- MockApi : EventApi
+App -(0- ApiClient : EventApi
+
+' --- зависимость внутри слоя API ---
+MockApi ..> reservation : <<use>>
+
+' --- delegation connector и внешний интерфейс ---
+ApiClient --> pREST : delegation
+pREST -(0- Ticket : REST/JSON
+@enduml

@@ -1,0 +1,96 @@
+@startuml class-logic
+!include _skin.iuml
+
+class CatalogLogic <<utility>> {
+  {static} + PAGE_SIZE: number = 6
+  {static} + emptyFilters: Filters
+  {static} + applyFilters(events: EventItem[], f: Filters): EventItem[]
+  {static} + validateFilters(f: Filters): string | null
+  {static} + paginate<T>(items: T[], page: number,\n    pageSize: number): Page<T>
+  {static} + minPriceMinor(e: EventItem): number | null
+  {static} + freeSeats(e: EventItem): number
+  {static} + uniqueCities(events: EventItem[]): string[]
+}
+
+class CartLogic <<utility>> {
+  {static} + addItem(cart: Cart, item: CartItemInput,\n    quantity: number = 1): Cart
+  {static} + setQuantity(cart: Cart, eventId: string,\n    ticketTypeId: string, quantity: number): Cart
+  {static} + removeItem(cart: Cart, eventId: string,\n    ticketTypeId: string): Cart
+  {static} + subtotalMinor(cart: Cart): number
+  {static} + totalQuantity(cart: Cart): number
+}
+
+class PromoLogic <<utility>> {
+  {static} + PROMO_RULES: PromoRule[]
+  {static} + applyPromo(codeInput: string, subtotalMinor: number,\n    rules: PromoRule[]): PromoResult
+}
+
+class ReservationClock <<utility>> {
+  {static} + RESERVATION_TTL_MS: number = 900000
+  {static} + clockOffsetMs(res: Reservation,\n    clientNowMs: number): number
+  {static} + remainingMs(res: Reservation, clientNowMs: number,\n    offsetMs: number): number
+  {static} + isExpired(res: Reservation, clientNowMs: number,\n    offsetMs: number): boolean
+  {static} + formatCountdown(ms: number): string
+}
+
+class "Page<T>" as Page {
+  + items: T[]
+  + page: number
+  + pageSize: number
+  + total: number
+  + totalPages: number
+}
+
+class CartItemInput {
+  + eventId: string
+  + ticketTypeId: string
+  + eventTitle: string
+  + ticketName: string
+  + unitPriceMinor: number
+  + free: number
+}
+
+class PromoRule {
+  + code: string
+  + kind: 'percent' | 'fixed'
+  + value: number
+  + minSubtotalMinor: number [0..1]
+}
+
+class PromoResult <<type>> {
+  + ok: boolean
+  + code: string
+  + discountMinor: number
+  + totalMinor: number
+  + reason: string
+}
+
+class EventItem
+class Filters
+class Cart <<type>>
+class CartLine
+class CartError
+class Reservation
+
+CatalogLogic ..> Page : <<create>>
+CatalogLogic ..> Filters : <<use>>
+CatalogLogic ..> EventItem : <<use>>
+CartLogic ..> CartItemInput : <<use>>
+CartLogic ..> Cart : <<use>>
+CartLogic ..> CartError : <<throw>>
+PromoLogic ..> PromoRule : <<use>>
+PromoLogic ..> PromoResult : <<create>>
+ReservationClock ..> Reservation : <<use>>
+Cart *-- "0..*" CartLine
+Page o-- "0..*" EventItem : items\n(T = EventItem)
+
+CatalogLogic -[hidden]right- CartLogic
+Page -[hidden]down- PromoLogic
+CartLine -[hidden]down- ReservationClock
+
+note right of EventItem
+  Классы EventItem, Filters, CartLine,
+  CartError, Reservation описаны
+  на рисунке «Модель данных и API».
+end note
+@enduml
