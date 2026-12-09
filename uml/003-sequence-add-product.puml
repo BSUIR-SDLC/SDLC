@@ -5,7 +5,9 @@ skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam sequenceMessageAlign left
-autonumber
+skinparam ArrowColor Black
+skinparam SequenceLifeLineBorderColor Black
+skinparam SequenceGroupBorderColor Black
 
 actor "Сотрудник" as U
 participant "vm:ProductEditViewModel" as VM
@@ -63,8 +65,8 @@ else ключ свободен и запись выполнена
   UoW --> S : транзакция зафиксирована
   S --> VM : Success
   VM --> U : окно закрыто,\nпродукт в списке
-  destroy VM
 end
+destroy VM
 deactivate UoW
 deactivate S
 @enduml

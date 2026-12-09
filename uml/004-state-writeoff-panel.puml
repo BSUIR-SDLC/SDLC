@@ -1,15 +1,14 @@
 @startuml 004-state-writeoff-panel
 title Диаграмма состояний: панель списания (WriteOffViewModel)
 
-skinparam linetype ortho
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultTextAlignment center
 skinparam StateBackgroundColor White
 skinparam StateBorderColor Black
 skinparam ArrowColor Black
-skinparam nodesep 150
-skinparam ranksep 80
+skinparam nodesep 70
+skinparam ranksep 60
 hide empty description
 
 state "Нет блюда" as NoDish
@@ -34,20 +33,26 @@ Shortage : entry / показать окно нехватки
 Failure : entry / показать сообщение об ошибке
 
 [*] --> NoDish
-NoDish -down---> Selected : выбрано блюдо
 NoDish -left-> [*] : панель закрыта
+NoDish -down-> Selected : выбрано блюдо
+
 Selected -down-> Calculated : [порции от 1 до 999]
-Selected -left--> Invalid : [иначе]
+Selected -left-> Invalid : [иначе]
+
 Invalid -down-> Calculated : ввод изменён\n[от 1 до 999]
 Calculated -up-> Invalid : ввод изменён\n[вне 1…999]
-Calculated --> Running : нажата «Списать»
+
+Invalid -up-> NoDish : выбор снят\nили блюдо удалено
+Calculated -up-> NoDish : выбор снят\nили блюдо удалено
+
+Calculated -down-> Running : нажата «Списать»
 Running -down-> ResultChoice
+
 ResultChoice -left-> Success : [транзакция\nзафиксирована]
-ResultChoice -down-> Shortage : [остатков\nнедостаточно, откат]
-ResultChoice -down-> Failure : [исключение,\nоткат]
+ResultChoice -left-> Shortage : [остатков недостаточно,\nоткат]
+ResultChoice -right-> Failure : [исключение,\nоткат]
+
 Success -up-> Calculated : остатки обновлены
 Shortage -up-> Calculated : окно закрыто
 Failure -up-> Calculated : сообщение закрыто
-Invalid -up-> NoDish : выбор снят\nили блюдо удалено
-Calculated -up-> NoDish : выбор снят\nили блюдо удалено
 @enduml

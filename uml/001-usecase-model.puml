@@ -15,7 +15,7 @@ skinparam NoteBorderColor Black
 skinparam ArrowColor Black
 
 actor "Сотрудник кафе" as Employee
-actor "База данных" as DB
+rectangle "База данных" <<система>> as DB
 
 rectangle "CafeCalc" {
   usecase "UC-1\nПросмотреть склад,\nнайти и выбрать продукт" as UC1
