@@ -1,8 +1,8 @@
 ---
-consulted: Не указаны
+consulted: Лагутик Р. Ю.
 date: 2026-12-08
-decision-makers: Команда проекта
-informed: Участники разработки проекта
+decision-makers: Команда Жигаловского А. И.
+informed: Жигаловский А. И.
 project: ChessOpenings
 status: proposed
 title: Архитектурные решения проекта ChessOpenings
