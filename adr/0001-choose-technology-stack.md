@@ -99,4 +99,6 @@
 
 - SRS: `srs/requirements.sysml`
 - SDD: `sdd/sdd.md`
-- Связанное представление SDD: `[002]-Composition View`
+- Архитектурное представление: `[002]-Composition View`
+- UML-диаграмма компонентов: `CMP-01`
+- UML-диаграмма развёртывания: `DPL-01`

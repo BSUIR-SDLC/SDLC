@@ -107,4 +107,6 @@
 
 - SRS: `srs/requirements.sysml`
 - SDD: `sdd/sdd.md`
-- Связанное представление SDD: `[004]-Interaction View`
+- Архитектурное представление: `[004]-Interaction View`
+- UML-диаграмма классов: `CD-01`
+- UML-диаграмма компонентов: `CMP-01`
