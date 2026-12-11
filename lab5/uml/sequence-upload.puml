@@ -1,0 +1,36 @@
+@startuml sequence-upload
+!include style.iuml
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 14
+skinparam BoxPadding 6
+
+participant ":UploadServlet" as ctl <<control>>
+participant ":MaterialService" as svc <<service>>
+participant ":FileStorage" as fs <<storage>>
+participant ":MaterialRepository" as repo <<repository>>
+participant ":SearchIndexer" as idx <<worker>>
+
+group sd uploadMaterial
+  [-> ctl ++ : POST /materials/upload
+  ctl -> svc ++ : upload(form, file, author)
+  svc -> svc : validate(form)
+  create participant ":FileScanner" as scan <<utility>>
+  svc -> scan ** : «create»
+  svc -> scan ++ : check(file)
+  scan --> svc -- : result
+  svc -> scan !! : «destroy»
+  alt result.ok = false
+    ref over svc, scan : Обработка ошибки\nвалидации файла
+  else result.ok = true
+    svc -> fs ++ : save(file)
+    note right of fs : {длительность ≤ 5 с}
+    fs --> svc -- : storagePath
+    svc -> repo ++ : save(material)
+    repo --> svc -- : saved
+    svc ->> idx : index(materialId)
+    note right of idx : асинхронное сообщение:\nизвлечение текста\nвыполняется после ответа
+  end
+  svc --> ctl -- : materialId
+  ctl -->] -- : 302 /materials/{id}
+end
+@enduml

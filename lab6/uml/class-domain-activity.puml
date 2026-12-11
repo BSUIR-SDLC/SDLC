@@ -1,0 +1,58 @@
+@startuml class-domain-activity
+!include style.iuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 55
+hide circle
+
+class User {
+  - id : Long
+  - displayName : String
+}
+
+class Material {
+  - id : Long
+  - title : String
+  - avgRating : double
+  - downloadCount : int
+  + recalcRating() : void
+  + registerDownload() : void
+}
+
+class Rating {
+  - value : int
+  - ratedAt : LocalDateTime
+  + <<create>> Rating(author : User, value : int)
+}
+
+class Comment {
+  - id : Long
+  - text : String
+  - isQuestion : boolean
+  - createdAt : LocalDateTime
+  + <<create>> Comment(author : User, text : String)
+  + reply(author : User, text : String) : Comment
+}
+
+class DownloadRecord {
+  - downloadedAt : LocalDateTime
+  + <<create>> DownloadRecord(user : User, material : Material)
+}
+
+class ModerationDecision {
+  - approved : boolean
+  - reason : String
+  - decidedAt : LocalDateTime
+  + <<create>> ModerationDecision(moderator : User,\n    approved : boolean, reason : String)
+}
+
+Material "1" *-- "0..*" Rating
+Material "1" *-- "0..*" Comment
+Material "1" *-- "0..*" ModerationDecision
+Comment "0..*" --> "0..1" Comment : ответ на
+Rating "0..*" --> "1" User : поставил
+Comment "0..*" --> "1" User : написал
+ModerationDecision "0..*" --> "1" User : модератор
+DownloadRecord "0..*" --> "1" User : скачал
+DownloadRecord "0..*" --> "1" Material
+@enduml
