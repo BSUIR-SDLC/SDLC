@@ -1,0 +1,48 @@
+@startuml
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #222222
+skinparam BorderColor #222222
+skinparam NoteBackgroundColor #F8F9FA
+skinparam NoteBorderColor #666666
+
+top to bottom direction
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam database {
+  BackgroundColor #F3F4F6
+  BorderColor #1F2937
+}
+
+actor "Пользователь\n(Windows 10/11 x64)" as User
+
+rectangle "BudgetTrack (Настольное приложение C++20 / Qt 6)" as App #EEF2FF {
+  rectangle "Графический интерфейс\n(Qt 6 Widgets / Charts)" as UI
+  rectangle "Ядро бизнес-логики\n(BudgetCore C++20)" as Core
+  rectangle "Слой хранения и криптографии\n(SQLite + AES-256-GCM)" as Storage
+  UI -down-> Core
+  Core -down-> Storage
+}
+
+together {
+  database "Локальная БД SQLite\n(%APPDATA%\\BudgetTrack\\budget.db)" as DB
+  rectangle "Файловая система ОС\n(CSV импорт/экспорт,\nбэкапы .btbak, app.log)" as FS #F9FAFB
+  rectangle "Внешний сервис\nAPI курсов валют НБ РБ\n(api.nbrb.by, HTTPS)" as NBRB #F9FAFB
+}
+
+User -down-> UI : Ввод операций, лимитов,\nпросмотр графиков и прогнозов
+Storage -down-> DB : Чтение/запись (WAL)
+Storage -down-> FS : Экспорт/импорт CSV,\nшифр. бэкапы и логи
+Core ..> NBRB : Запрос курсов валют\n(опционально, офлайн-безопасно)
+@enduml

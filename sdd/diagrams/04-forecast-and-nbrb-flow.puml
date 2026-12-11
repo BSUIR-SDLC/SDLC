@@ -1,0 +1,53 @@
+@startuml
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #222222
+skinparam BorderColor #222222
+skinparam NoteBackgroundColor #F8F9FA
+skinparam NoteBorderColor #666666
+
+actor "Пользователь" as U
+participant "TransactionDialog\n(Qt 6)" as UI
+participant "TransactionAppService" as Svc
+participant "CategorySuggester" as Sug
+participant "CurrencySyncService" as Cur
+participant "BudgetForecastEngine" as FEng
+database "SQLite (WAL)" as DB
+participant "API НБ РБ" as NBRB
+
+U -> UI : Вводит комментарий «Продукты Евроопт»
+UI -> Sug : suggestCategory("Продукты Евроопт")
+Sug --> UI : Категория «Продукты»
+
+U -> UI : Вводит сумму 45 USD и жмёт «Сохранить»
+UI -> Svc : addExpense(dto)
+Svc -> Cur : convertToBase(4500, "USD", date)
+alt Курс есть в локальном кеше
+  Cur -> DB : selectRate("USD", date)
+  DB --> Cur : rate
+else Курс отсутствует и есть сеть
+  Cur -> NBRB : GET /exrates/rates/USD?parammode=2
+  NBRB --> Cur : JSON (Cur_OfficialRate, Cur_Scale)
+  Cur -> DB : upsertRate(...)
+end
+Cur --> Svc : baseAmountMinor (BYN)
+
+Svc -> DB : BEGIN TX / INSERT transactions / COMMIT
+DB --> Svc : txId
+
+Svc -> FEng : recalculateLimit(categoryId, currentPeriod)
+FEng -> DB : getSpentAndLimit(categoryId, period)
+DB --> FEng : spent, limit, daysLeft
+FEng --> Svc : ForecastResult(dailyAllowance, exhaustionDate, status)
+Svc --> UI : OperationSaved(forecast)
+alt status == WARNING или EXCEEDED
+  UI --> U : Баннер предупреждения о лимите + прогноз даты
+else status == OK
+  UI --> U : Обновлённая сводка и рекомендуемая дневная сумма
+end
+@enduml

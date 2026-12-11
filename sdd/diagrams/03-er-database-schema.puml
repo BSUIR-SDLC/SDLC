@@ -1,0 +1,96 @@
+@startuml
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #222222
+skinparam BorderColor #222222
+skinparam NoteBackgroundColor #F8F9FA
+skinparam NoteBorderColor #666666
+
+hide circle
+skinparam linetype ortho
+
+entity "accounts" as acc {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT
+  * type : TEXT (cash/card/bank)
+  * currency_code : TEXT (BYN/USD/EUR)
+  * initial_balance_minor : INTEGER
+  * is_archived : INTEGER
+  * created_at : TEXT
+}
+
+entity "categories" as cat {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT
+  * kind : TEXT (expense/income)
+  * color_hex : TEXT
+  * keywords : TEXT
+  * is_archived : INTEGER
+}
+
+entity "transactions" as tx {
+  * id : INTEGER <<PK>>
+  --
+  * kind : TEXT (expense/income/transfer)
+  * account_id : INTEGER <<FK>>
+  target_account_id : INTEGER <<FK>>
+  category_id : INTEGER <<FK>>
+  * amount_minor : INTEGER
+  * currency_code : TEXT
+  * base_amount_minor : INTEGER
+  * tx_date : TEXT (ISO-8601)
+  comment : TEXT
+  * created_at : TEXT
+}
+
+entity "budget_limits" as lim {
+  * id : INTEGER <<PK>>
+  --
+  category_id : INTEGER <<FK>> (NULL = общий)
+  * period_start : TEXT
+  * period_end : TEXT
+  * limit_amount_minor : INTEGER
+  * warn_threshold_pct : INTEGER (80)
+}
+
+entity "recurring_rules" as rec {
+  * id : INTEGER <<PK>>
+  --
+  * kind : TEXT
+  * account_id : INTEGER <<FK>>
+  * category_id : INTEGER <<FK>>
+  * amount_minor : INTEGER
+  * frequency : TEXT (daily/weekly/monthly)
+  * next_run_date : TEXT
+  * is_active : INTEGER
+}
+
+entity "exchange_rates" as rates {
+  * currency_code : TEXT <<PK>>
+  * rate_date : TEXT <<PK>>
+  --
+  * scale : INTEGER
+  * official_rate_micro : INTEGER
+  * fetched_at : TEXT
+}
+
+entity "app_settings" as cfg {
+  * key : TEXT <<PK>>
+  --
+  * value : TEXT
+}
+
+acc ||--o{ tx : "account_id"
+acc ||--o{ tx : "target_account_id"
+cat ||--o{ tx : "category_id"
+cat ||--o{ lim : "category_id"
+acc ||--o{ rec : "account_id"
+cat ||--o{ rec : "category_id"
+@enduml

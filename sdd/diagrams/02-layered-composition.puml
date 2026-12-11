@@ -1,0 +1,80 @@
+@startuml
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #222222
+skinparam BorderColor #222222
+skinparam NoteBackgroundColor #F8F9FA
+skinparam NoteBorderColor #666666
+
+top to bottom direction
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #1F2937
+}
+skinparam component {
+  BackgroundColor #F9FAFB
+  BorderColor #374151
+}
+
+package "Слой представления (Presentation — Qt 6)" as Pres #EEF2FF {
+  [MainWindow & Navigation] as MW
+  [OverviewDashboardView] as Dash
+  [TransactionEditorDialog] as TxDlg
+  [LimitsAndForecastView] as LimView
+  [ChartsAnalyticsView] as Charts
+  [SettingsAndSecurityView] as SetView
+  MW -[hidden]right- Dash
+  Dash -[hidden]right- TxDlg
+  MW -[hidden]down- LimView
+  LimView -[hidden]right- Charts
+  Charts -[hidden]right- SetView
+}
+
+package "Слой приложения (Application Services)" as App #F0FDF4 {
+  [TransactionAppService] as TxSvc
+  [BudgetLimitAppService] as LimSvc
+  [AnalyticsAppService] as AnaSvc
+  [SecurityAndBackupService] as SecSvc
+  [CurrencySyncService] as CurSvc
+  TxSvc -[hidden]right- LimSvc
+  LimSvc -[hidden]right- AnaSvc
+  TxSvc -[hidden]down- SecSvc
+  SecSvc -[hidden]right- CurSvc
+}
+
+package "Доменное ядро (Domain / BudgetCore — чистый C++20)" as Dom #FFFBEB {
+  [Domain Entities\nAccount, Category, Transaction,\nBudgetLimit, RecurringRule] as Ent
+  [Money (int64 minor units)] as Mon
+  [BudgetForecastEngine\n(Дневной лимит и прогноз)] as FEng
+  [CategorySuggester\n(Ключевые слова)] as Sugg
+  [Repository Interfaces\n(ITransactionRepo, ILimitRepo)] as RepoIf
+  Ent -[hidden]right- Mon
+  Mon -[hidden]right- FEng
+  Ent -[hidden]down- Sugg
+  Sugg -[hidden]right- RepoIf
+}
+
+package "Слой инфраструктуры (Infrastructure)" as Infra #F9FAFB {
+  [SqliteDatabase & WAL] as SqlMgr
+  [SqliteRepositories] as SqlRepo
+  [CsvImportExportAdapter] as CsvAd
+  [CryptoAdapter (Argon2id/AES)] as Cryp
+  [NbrbHttpClient (Qt Network)] as Nbrb
+  [FileLogger (app.log)] as Log
+  SqlMgr -[hidden]right- SqlRepo
+  SqlRepo -[hidden]right- CsvAd
+  SqlMgr -[hidden]down- Cryp
+  Cryp -[hidden]right- Nbrb
+  Nbrb -[hidden]right- Log
+}
+
+Pres -down-> App : Вызовы сценариев (DTO)
+App -down-> Dom : Бизнес-правила и порты
+Infra -up..|> Dom : Реализация портов (DIP)
+App -down-> Infra : Внедрение зависимостей (DI)
+@enduml

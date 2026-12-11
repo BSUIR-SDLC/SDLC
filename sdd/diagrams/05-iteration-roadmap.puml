@@ -1,0 +1,37 @@
+@startgantt
+scale 2.2
+language ru
+Project starts 2026-09-01
+printscale weekly
+
+-- Инкремент 1: Ядро учёта и хранилище (MVP) --
+[PoC: Qt6 + SQLite WAL + CMake (REQ-POC-001)] as [T1] lasts 7 days
+[Проектирование SDD и ADR-0001..0006] as [T2] lasts 10 days
+[Слой BudgetCore и схема SQLite] as [T3] lasts 14 days
+[UI: Счета, категории, операции, фильтры] as [T4] lasts 14 days
+[Инкремент 1 готов] happens at [T4]'s end
+
+[T2] starts at [T1]'s end
+[T3] starts at [T2]'s end
+[T4] starts at [T3]'s end
+
+-- Инкремент 2: Контроль лимитов, прогноз и графики --
+[Движок прогноза BudgetForecastEngine] as [T5] lasts 10 days
+[Предупреждения, дневной лимит, период] as [T6] lasts 10 days
+[Сводка Обзор и диаграммы Qt Charts] as [T7] lasts 12 days
+[Инкремент 2 готов] happens at [T7]'s end
+
+[T5] starts at [T4]'s end
+[T6] starts at [T5]'s end
+[T7] starts at [T6]'s end
+
+-- Инкремент 3: Валюты, безопасность, экспорт и релиз 1.0 --
+[API НБ РБ + кеш курсов и регулярные операции] as [T8] lasts 10 days
+[PIN-код, AES-256-GCM бэкап, CSV импорт/экспорт] as [T9] lasts 12 days
+[Тестирование, сборка релиза 1.0 и приёмка] as [T10] lasts 10 days
+[Релиз 1.0 BudgetTrack] happens at [T10]'s end
+
+[T8] starts at [T7]'s end
+[T9] starts at [T8]'s end
+[T10] starts at [T9]'s end
+@endgantt
