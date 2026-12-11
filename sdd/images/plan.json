@@ -1,0 +1,554 @@
+{
+  "v1": {
+    "name": "v1",
+    "tasks": [
+      {
+        "id": "F01",
+        "title": "Ядро данных и атомарное хранилище",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 24,
+        "hours": 24,
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "id": "F03",
+        "title": "Каркас GUI на WinAPI и Common Controls",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 20,
+        "hours": 20,
+        "start": 0.8,
+        "end": 1.4667
+      },
+      {
+        "id": "F02",
+        "title": "Модуль тарификации (ITariffCalculator)",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 16,
+        "hours": 16,
+        "start": 1.4667,
+        "end": 2
+      },
+      {
+        "id": "F04",
+        "title": "Въезд авто, контроль мест и дубликатов",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 14,
+        "hours": 14,
+        "start": 2,
+        "end": 2.4667
+      },
+      {
+        "id": "F05",
+        "title": "Таблица активных авто и счётчики мест",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 2.4667,
+        "end": 2.8
+      },
+      {
+        "id": "F06",
+        "title": "Оформление выезда и расчёт оплаты",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 12,
+        "hours": 12,
+        "start": 2.8,
+        "end": 3.2
+      },
+      {
+        "id": "F07",
+        "title": "Фильтрация списка по госномеру",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 6,
+        "hours": 6,
+        "start": 3.2,
+        "end": 3.4
+      },
+      {
+        "id": "F08",
+        "title": "Окно неизменяемой истории стоянок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 3.4,
+        "end": 3.7333
+      },
+      {
+        "id": "F09",
+        "title": "Окно настроек тарифа и вместимости",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 3.7333,
+        "end": 4
+      },
+      {
+        "id": "F11",
+        "title": "Модульные и краш-тесты хранилища",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 4,
+        "end": 4.3333
+      },
+      {
+        "id": "F10",
+        "title": "Сводка аналитики за текущую смену",
+        "role": "lead",
+        "prio": 40,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 4.3333,
+        "end": 4.6
+      },
+      {
+        "id": "F12",
+        "title": "Диагностика хранилища и бэкапы",
+        "role": "lead",
+        "prio": 40,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 4.6,
+        "end": 4.9333
+      }
+    ],
+    "leadHours": 148,
+    "juniorHours": 0,
+    "totalWeeks": 4.93,
+    "cost": 4440,
+    "release": "25.12.2026"
+  },
+  "v2": {
+    "name": "v2",
+    "tasks": [
+      {
+        "id": "F01",
+        "title": "Ядро данных и атомарное хранилище",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 24,
+        "hours": 24,
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "id": "F03",
+        "title": "Каркас GUI на WinAPI и Common Controls",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 20,
+        "hours": 20,
+        "start": 0.8,
+        "end": 1.4667
+      },
+      {
+        "id": "F02",
+        "title": "Модуль тарификации (ITariffCalculator)",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 16,
+        "hours": 16,
+        "start": 1.4667,
+        "end": 2
+      },
+      {
+        "id": "F04",
+        "title": "Въезд авто, контроль мест и дубликатов",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 14,
+        "hours": 14,
+        "start": 2,
+        "end": 2.4667
+      },
+      {
+        "id": "F05",
+        "title": "Таблица активных авто и счётчики мест",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 2.4667,
+        "end": 2.8
+      },
+      {
+        "id": "F06",
+        "title": "Оформление выезда и расчёт оплаты",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 12,
+        "hours": 12,
+        "start": 2.8,
+        "end": 3.2
+      },
+      {
+        "id": "F07",
+        "title": "Фильтрация списка по госномеру",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 6,
+        "hours": 6,
+        "start": 3.2,
+        "end": 3.4
+      },
+      {
+        "id": "F08",
+        "title": "Окно неизменяемой истории стоянок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 3.4,
+        "end": 3.7333
+      },
+      {
+        "id": "F10",
+        "title": "Сводка аналитики за текущую смену",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 3.7333,
+        "end": 4
+      },
+      {
+        "id": "F11",
+        "title": "Модульные и краш-тесты хранилища",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 4,
+        "end": 4.3333
+      },
+      {
+        "id": "F09",
+        "title": "Окно настроек тарифа и вместимости",
+        "role": "lead",
+        "prio": 30,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 4.3333,
+        "end": 4.6
+      },
+      {
+        "id": "F12",
+        "title": "Диагностика CRC32 и ручной бэкап (упр.)",
+        "role": "lead",
+        "prio": 50,
+        "baseHours": 6,
+        "hours": 6,
+        "start": 4.6,
+        "end": 4.8
+      }
+    ],
+    "leadHours": 144,
+    "juniorHours": 0,
+    "totalWeeks": 4.8,
+    "cost": 4320,
+    "release": "25.12.2026"
+  },
+  "r2_shift": {
+    "name": "r2-shift",
+    "tasks": [
+      {
+        "id": "F01",
+        "title": "Ядро данных и атомарное хранилище",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 24,
+        "hours": 24,
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "id": "F03",
+        "title": "Каркас GUI на WinAPI и Common Controls",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 20,
+        "hours": 20,
+        "start": 0.8,
+        "end": 1.4667
+      },
+      {
+        "id": "F02",
+        "title": "Модуль тарификации (ITariffCalculator)",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 16,
+        "hours": 16,
+        "start": 1.4667,
+        "end": 2
+      },
+      {
+        "id": "F04",
+        "title": "Въезд авто, контроль мест и дубликатов",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 14,
+        "hours": 14,
+        "start": 2,
+        "end": 2.4667
+      },
+      {
+        "id": "F05",
+        "title": "Таблица активных авто и счётчики мест",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 2.4667,
+        "end": 2.8
+      },
+      {
+        "id": "F06",
+        "title": "Оформление выезда и расчёт оплаты",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 12,
+        "hours": 12,
+        "start": 2.8,
+        "end": 3.2
+      },
+      {
+        "id": "F07",
+        "title": "Фильтрация списка по госномеру",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 6,
+        "hours": 6,
+        "start": 3.2,
+        "end": 3.4
+      },
+      {
+        "id": "F08",
+        "title": "Окно неизменяемой истории стоянок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 3.4,
+        "end": 3.7333
+      },
+      {
+        "id": "F10",
+        "title": "Сводка аналитики за текущую смену",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 3.7333,
+        "end": 4
+      },
+      {
+        "id": "F09",
+        "title": "Окно настроек тарифа и вместимости",
+        "role": "lead",
+        "prio": 30,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 4,
+        "end": 4.2667
+      },
+      {
+        "id": "F13",
+        "title": "Ночной тариф (22–06) и суточный потолок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 18,
+        "hours": 18,
+        "start": 4.2667,
+        "end": 4.8667
+      },
+      {
+        "id": "F14",
+        "title": "Экспорт истории CSV и сменный отчёт",
+        "role": "lead",
+        "prio": 30,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 4.8667,
+        "end": 5.2
+      },
+      {
+        "id": "F11",
+        "title": "Модульные и краш-тесты хранилища",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 5.2,
+        "end": 5.5333
+      }
+    ],
+    "leadHours": 166,
+    "juniorHours": 0,
+    "totalWeeks": 5.53,
+    "cost": 4980,
+    "release": "01.01.2027"
+  },
+  "v3": {
+    "name": "v3",
+    "tasks": [
+      {
+        "id": "F01",
+        "title": "Ядро данных и атомарное хранилище",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 24,
+        "hours": 24,
+        "start": 0,
+        "end": 0.8
+      },
+      {
+        "id": "F03",
+        "title": "Каркас GUI на WinAPI и Common Controls",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 20,
+        "hours": 20,
+        "start": 0.8,
+        "end": 1.4667
+      },
+      {
+        "id": "F02",
+        "title": "Модуль тарификации (ITariffCalculator)",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 16,
+        "hours": 16,
+        "start": 1.4667,
+        "end": 2
+      },
+      {
+        "id": "MENTOR",
+        "title": "Ввод junior в архитектуру (ADR-0005)",
+        "role": "mentor",
+        "prio": 0,
+        "baseHours": 6,
+        "hours": 6,
+        "start": 2,
+        "end": 2.2
+      },
+      {
+        "id": "F04",
+        "title": "Въезд авто, контроль мест и дубликатов",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 14,
+        "hours": 14,
+        "start": 2.2,
+        "end": 2.6667
+      },
+      {
+        "id": "F05",
+        "title": "Таблица активных авто и счётчики мест",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 2.6667,
+        "end": 3
+      },
+      {
+        "id": "F06",
+        "title": "Оформление выезда и расчёт оплаты",
+        "role": "lead",
+        "prio": 10,
+        "baseHours": 12,
+        "hours": 12,
+        "start": 3,
+        "end": 3.4
+      },
+      {
+        "id": "F08",
+        "title": "Окно неизменяемой истории стоянок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 3.4,
+        "end": 3.7333
+      },
+      {
+        "id": "F10",
+        "title": "Сводка аналитики за текущую смену",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 8,
+        "hours": 8,
+        "start": 3.7333,
+        "end": 4
+      },
+      {
+        "id": "F13",
+        "title": "Ночной тариф (22–06) и суточный потолок",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 18,
+        "hours": 18,
+        "start": 4,
+        "end": 4.6
+      },
+      {
+        "id": "F11",
+        "title": "Модульные и краш-тесты хранилища",
+        "role": "lead",
+        "prio": 20,
+        "baseHours": 10,
+        "hours": 10,
+        "start": 4.6,
+        "end": 4.9333
+      },
+      {
+        "id": "F09",
+        "title": "Окно настроек тарифа и вместимости",
+        "role": "junior",
+        "prio": 30,
+        "baseHours": 8,
+        "hours": 12,
+        "start": 2.2,
+        "end": 2.8
+      },
+      {
+        "id": "F07",
+        "title": "Фильтрация списка по госномеру",
+        "role": "junior",
+        "prio": 20,
+        "baseHours": 6,
+        "hours": 9,
+        "start": 3,
+        "end": 3.45
+      },
+      {
+        "id": "F14",
+        "title": "Экспорт истории CSV и сменный отчёт",
+        "role": "junior",
+        "prio": 30,
+        "baseHours": 10,
+        "hours": 15,
+        "start": 3.7333,
+        "end": 4.4833
+      }
+    ],
+    "leadHours": 148,
+    "juniorHours": 36,
+    "leadCost": 4440,
+    "juniorCost": 432,
+    "totalWeeks": 4.93,
+    "cost": 4872,
+    "release": "25.12.2026"
+  }
+}
