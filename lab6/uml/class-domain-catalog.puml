@@ -1,0 +1,86 @@
+@startuml class-domain-catalog
+!include style.iuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 50
+hide circle
+
+class User {
+  - id : Long
+  - email : String
+  - displayName : String
+  - passwordHash : String
+  - role : Role
+  - registeredAt : LocalDateTime
+  + <<create>> User(email : String, displayName : String,\n    passwordHash : String)
+  + checkPassword(raw : String) : boolean
+  + isModerator() : boolean
+}
+
+class Material {
+  - id : Long
+  - title : String
+  - description : String
+  - type : MaterialType
+  - semester : int
+  - status : MaterialStatus
+  - uploadedAt : LocalDateTime
+  + <<create>> Material(title : String, author : User,\n    subject : Subject)
+  + submitForReview() : void
+  + publish() : void
+  + reject(reason : String) : void
+  + hide() : void
+  + addTag(tag : Tag) : void
+}
+
+class MaterialFile {
+  - fileName : String
+  - mimeType : String
+  - sizeBytes : long
+  - storagePath : String
+  - checksum : String
+  - extractedText : String
+  + <<create>> MaterialFile(fileName : String, sizeBytes : long)
+}
+
+class Subject {
+  - id : Long
+  - name : String
+}
+
+class Lecturer {
+  - id : Long
+  - fullName : String
+}
+
+class Tag {
+  - id : Long
+  - label : String
+}
+
+class Role <<enumeration>> {
+  STUDENT
+  MODERATOR
+}
+class MaterialType <<enumeration>> {
+  CONSPECT
+  LAB_REPORT
+  LECTURE
+  OTHER
+}
+class MaterialStatus <<enumeration>> {
+  ON_REVIEW
+  PUBLISHED
+  REJECTED
+  HIDDEN
+}
+
+User "1" o-- "0..*" Material : автор >
+Material "0..*" --> "1" Subject
+Material "0..*" --> "0..1" Lecturer : ведёт >
+Material "0..*" -- "0..*" Tag
+Material "1" *-- "1" MaterialFile
+User ..> Role
+Material ..> MaterialType
+Material ..> MaterialStatus
+@enduml

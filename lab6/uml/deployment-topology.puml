@@ -1,0 +1,35 @@
+@startuml deployment-topology
+!include style.iuml
+skinparam nodesep 40
+skinparam ranksep 55
+left to right direction
+
+node "Клиентское устройство" <<device>> as Client {
+  node "Веб-браузер" <<execution environment>> as Browser
+}
+
+node "Сервер приложений (VPS)" <<device>> as Server {
+  node "Docker Engine" <<execution environment>> as Docker {
+    node "nginx:1.27" <<container>> as Nginx {
+      artifact "nginx.conf" <<file>> as NginxConf
+    }
+    node "tomcat:10.1-jre21" <<container>> as Tomcat {
+      artifact "studyshare.war" <<artifact>> as War
+    }
+    node "postgres:16" <<container>> as Pg {
+      artifact "pgdata" <<volume>> as PgData
+    }
+  }
+  artifact "uploads" <<volume>> as Uploads
+}
+
+node "Почтовый сервер" <<device>> as Mail {
+  node "SMTP-сервис" <<execution environment>> as Smtp
+}
+
+Browser -- Nginx : HTTPS / 443
+Nginx -- Tomcat : HTTP / 8080
+Tomcat -- Pg : JDBC (TCP / 5432)
+Tomcat -- Smtp : SMTP (STARTTLS / 587)
+Tomcat .. Uploads : <<mount>>
+@enduml

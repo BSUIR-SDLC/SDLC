@@ -1,0 +1,12 @@
+skinparam monochrome true
+skinparam shadowing false
+skinparam style strictuml
+skinparam defaultFontName "Liberation Serif"
+skinparam defaultFontSize 14
+skinparam dpi 170
+skinparam roundCorner 0
+skinparam ArrowFontSize 13
+skinparam NoteFontSize 12
+skinparam ActorFontSize 14
+skinparam UsecaseFontSize 13
+skinparam padding 3

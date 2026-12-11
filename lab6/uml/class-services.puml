@@ -1,0 +1,81 @@
+@startuml class-services
+!include style.iuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 28
+skinparam ranksep 60
+hide circle
+
+abstract class "jakarta.servlet.http.HttpServlet" as HttpServlet <<external>> {
+  # doGet(req, resp) : void
+  # doPost(req, resp) : void
+}
+abstract class BaseServlet {
+  # currentUser(req : HttpServletRequest) : User
+  # render(view : String, req, resp) : void
+  # redirect(path : String, resp) : void
+}
+class UploadServlet {
+  # doPost(req, resp) : void
+}
+class ModerationServlet {
+  # doPost(req, resp) : void
+}
+
+interface MaterialService <<interface>> {
+  + upload(form : UploadForm, file : Part, author : User) : Long
+  + find(query : SearchQuery) : List<Material>
+  + registerDownload(id : Long, user : User) : MaterialFile
+}
+class MaterialServiceImpl {
+  - validate(form : UploadForm) : void
+}
+interface ModerationService <<interface>> {
+  + approve(id : Long, moderator : User) : void
+  + reject(id : Long, moderator : User, reason : String) : void
+}
+class ModerationServiceImpl
+
+interface FileStorage <<interface>> {
+  + save(file : Part) : String
+  + open(path : String) : InputStream
+}
+class LocalFileStorage {
+  - rootDir : Path
+}
+interface TextExtractor <<interface>> {
+  + extract(path : String) : String
+}
+class TikaTextExtractor
+interface NotificationService <<interface>> {
+  + notifyAuthor(author : User, subject : String, text : String) : void
+}
+class SmtpNotificationService {
+  - smtpHost : String
+}
+interface MaterialRepository <<interface>> {
+  + save(m : Material) : Material
+  + findById(id : Long) : Material
+  + search(q : SearchQuery) : List<Material>
+}
+class JpaMaterialRepository
+
+HttpServlet <|-- BaseServlet
+BaseServlet <|-- UploadServlet
+BaseServlet <|-- ModerationServlet
+
+UploadServlet o--> MaterialService
+ModerationServlet o--> ModerationService
+
+MaterialService <|.. MaterialServiceImpl
+ModerationService <|.. ModerationServiceImpl
+FileStorage <|.. LocalFileStorage
+TextExtractor <|.. TikaTextExtractor
+NotificationService <|.. SmtpNotificationService
+MaterialRepository <|.. JpaMaterialRepository
+
+MaterialServiceImpl ..> FileStorage : <<use>>
+MaterialServiceImpl ..> TextExtractor : <<use>>
+MaterialServiceImpl ..> MaterialRepository : <<use>>
+ModerationServiceImpl ..> MaterialRepository : <<use>>
+ModerationServiceImpl ..> NotificationService : <<use>>
+@enduml

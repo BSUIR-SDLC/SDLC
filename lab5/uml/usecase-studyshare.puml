@@ -1,0 +1,50 @@
+@startuml usecase-studyshare
+!include style.iuml
+left to right direction
+skinparam nodesep 14
+skinparam ranksep 45
+
+actor "Гость" as Guest
+actor "Студент" as Student
+actor "Модератор" as Moder
+actor "Планировщик\nзадач" as Timer
+actor "Почтовый\nсервер" as Smtp
+
+rectangle "StudyShare" {
+  usecase "UC-01\nЗарегистрироваться" as UC01
+  usecase "UC-02\nВойти в систему" as UC02
+  usecase "UC-03\nНайти материал" as UC03
+  usecase "UC-04\nОткрыть карточку\nматериала" as UC04
+  usecase "UC-08\nОценить материал" as UC08
+  usecase "UC-09\nОставить\nкомментарий" as UC09
+  usecase "UC-07\nСкачать материал" as UC07
+  usecase "UC-05\nЗагрузить материал" as UC05
+  usecase "UC-06\nПроверить файл" as UC06
+  usecase "UC-10\nОткрыть личный\nкабинет" as UC10
+  usecase "UC-11\nМодерировать\nматериал" as UC11
+  usecase "UC-12\nУведомить автора" as UC12
+  usecase "UC-13\nОбновить рейтинги" as UC13
+}
+
+Student -|> Guest
+Moder -|> Student
+
+Guest --> UC01
+Guest --> UC02
+Guest --> UC03
+Guest -right-> UC04
+Student --> UC08
+Student --> UC09
+Student --> UC07
+Student --> UC05
+Student --> UC10
+Moder --> UC11
+Timer --> UC13
+UC12 -- Smtp
+
+UC05 ..> UC06 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC08 ..> UC04 : <<extend>>
+UC09 ..> UC04 : <<extend>>
+
+@enduml

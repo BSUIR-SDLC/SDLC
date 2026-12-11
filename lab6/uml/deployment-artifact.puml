@@ -1,0 +1,43 @@
+@startuml deployment-artifact
+!include style.iuml
+skinparam nodesep 90
+skinparam ranksep 60
+
+artifact "studyshare.war" <<artifact>> as War {
+  folder "WEB-INF" <<folder>> as WebInf {
+    file "web.xml" <<file>> as WebXml
+    folder "classes" <<folder>> as Classes {
+      file "persistence.xml" <<file>> as PersXml
+    }
+    folder "lib" <<folder>> as Lib {
+      artifact "studyshare-core.jar" <<library>> as CoreJar
+      artifact "studyshare-web.jar" <<library>> as WebJar
+      artifact "hibernate-core.jar" <<library>> as HibJar
+      artifact "tika-core.jar" <<library>> as TikaJar
+    }
+  }
+  folder "views" <<folder>> as Views {
+    file "catalog.jsp" <<file>> as Jsp
+  }
+}
+
+component "BusinessCore" <<component>> as Core
+component "WebLayer" <<component>> as WebC
+component "Persistence" <<component>> as PersC
+component "TextExtractor" <<component>> as TextC
+
+CoreJar ..> Core : <<manifest>>
+WebJar ..> WebC : <<manifest>>
+HibJar ..> PersC : <<manifest>>
+TikaJar ..> TextC : <<manifest>>
+
+() "IMaterials" as IM
+() "IMaterialStore" as IS
+() "ITextExtract" as IT
+Core -up- IM
+PersC -up- IS
+TextC -up- IT
+WebC -( IM
+Core -( IS
+Core -( IT
+@enduml

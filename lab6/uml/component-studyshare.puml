@@ -1,0 +1,57 @@
+@startuml component-studyshare
+!include style.iuml
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam component {
+  BackgroundColor White
+}
+
+component "WebLayer" <<subsystem>> as Web {
+  portin "HTTP" as webIn
+  component ":CatalogServlet" as Catalog
+  component ":UploadServlet" as Upload
+  component ":ModerationServlet" as ModUi
+}
+
+component "BusinessCore" <<subsystem>> as Core {
+  component ":MaterialManager" as MatMgr
+  component ":SearchEngine" as Search
+  component ":ModerationManager" as ModMgr
+}
+
+component "Infrastructure" <<subsystem>> as Infra {
+  component ":Persistence" as Pers
+  component ":FileStore" as Files
+  component ":Mailer" as Mail
+}
+
+() "IMaterials" as IMat
+() "ISearch" as ISrch
+() "IModeration" as IMod
+() "IMaterialStore" as IStore
+() "IFileStore" as IFile
+() "INotifier" as INot
+
+MatMgr -up- IMat
+Search -up- ISrch
+ModMgr -up- IMod
+
+Upload -( IMat
+Catalog -( ISrch
+ModUi -( IMod
+
+Pers -up- IStore
+Files -up- IFile
+Mail -up- INot
+
+MatMgr ..( IStore
+MatMgr ..( IFile
+Search ..( IStore
+ModMgr ..( IStore
+ModMgr ..( INot
+
+webIn -down- Catalog
+webIn -down- Upload
+webIn -down- ModUi
+@enduml

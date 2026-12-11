@@ -1,0 +1,23 @@
+@startuml state-material
+!include style.iuml
+skinparam roundCorner 22
+skinparam StateFontSize 14
+hide empty description
+
+[*] --> OnReview : загрузка файла /\nсохранить файл, извлечь текст
+
+state "На модерации" as OnReview
+state "Опубликован" as Published : entry / добавить в поисковый индекс\nexit / удалить из индекса
+state "Отклонён" as Rejected : entry / записать причину отказа
+state "Скрыт автором" as Hidden
+
+OnReview --> Published : модератор одобрил /\nуведомить автора
+OnReview --> Rejected : модератор отклонил\n[указана причина] /\nуведомить автора
+Rejected --> OnReview : автор заменил файл\n[попыток < 3]
+Published --> Hidden : автор скрыл
+Hidden --> Published : автор вернул\nв каталог
+Published --> OnReview : автор заменил файл
+Rejected --> [*] : after(30 суток) /\nудалить файл
+Hidden --> [*] : автор удалил /\nудалить файл
+Published --> [*] : модератор удалил /\nудалить файл
+@enduml
