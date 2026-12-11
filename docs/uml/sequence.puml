@@ -1,0 +1,70 @@
+@startuml
+skinparam dpi 220
+skinparam shadowing false
+skinparam maxMessageSize 250
+
+actor "Оператор смены" as Op
+participant "UI\n(WinAPI)" as UI
+participant "ParkingService\n(core)" as Svc
+participant "TariffCalculator\n(core)" as Tariff
+participant "SystemClock\n(IClock)" as Clk
+database "FileStorage\n(parkuchet.db)" as DB
+
+== Фаза 1: Регистрация въезда (UC-01) {<= 1 с} ==
+
+Op -> UI : ввести госномер, марку, нажать «Въезд»
+activate UI
+UI -> Svc : registerEntry(plate, brand, entryTime)
+activate Svc
+Svc -> Clk : now()
+Clk --> Svc : currentTime
+
+alt нарушение формата / нет мест / дубликат
+  Svc --> UI : ValidationError(поле, причина)
+  UI --> Op : MessageBoxW (поля сохранены)
+else данные корректны
+  Svc -> DB : saveAtomic(nextState + CRC32)
+  activate DB
+  DB --> Svc : OK (tmp -> Flush -> ReplaceFileW)
+  deactivate DB
+  Svc --> UI : Session(id, plate, TariffSnapshot)
+  UI --> Op : обновить таблицу и счётчики мест
+end
+deactivate Svc
+deactivate UI
+
+== Фаза 2: Расчёт оплаты и оформление выезда (UC-02, UC-03) {<= 1 с} ==
+
+Op -> UI : выбрать авто, нажать «Оформить выезд»
+activate UI
+UI -> Svc : previewExit(sessionId, exitTime)
+activate Svc
+Svc -> Clk : now()
+Clk --> Svc : currentTime
+Svc -> Tariff : calculate(entry, exit, snapshot)
+activate Tariff
+Tariff --> Svc : FeeBreakdown(часы, потолок, сумма)
+deactivate Tariff
+Svc --> UI : ExitPreview(длительность, сумма)
+deactivate Svc
+UI --> Op : показать ExitDialog с расчётом
+
+Op -> UI : нажать «Подтвердить оплату и выезд»
+UI -> Svc : completeExit(sessionId, exitTime)
+activate Svc
+Svc -> DB : saveAtomic(nextState + HISTORY + CRC32)
+activate DB
+
+alt сбой записи диска
+  DB --> Svc : StorageError
+  Svc --> UI : StorageError (откат в памяти)
+  UI --> Op : MessageBoxW об ошибке записи
+else запись успешна
+  DB --> Svc : OK (.bak обновлён)
+  Svc --> UI : HistoryRecord(fee_kop)
+  UI --> Op : обновить таблицу, места и сводку смены
+end
+deactivate DB
+deactivate Svc
+deactivate UI
+@enduml

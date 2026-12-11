@@ -1,0 +1,187 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam nodesep 20
+skinparam ranksep 28
+skinparam defaultFontSize 12
+
+package "parkuchet_ui (WinAPI + Common Controls v6)" as PkgUI {
+  class MainWindow {
+    - service_ : ParkingService&
+    - clock_ : IClock&
+    - displayed_ : vector<Session>
+    + <<create>> MainWindow(svc, clk)
+    + run(hinst : void*, show : int) : int
+    - refreshView() : void
+    - onRegisterEntry() : void
+    - onProcessExit() : void
+    - onShowHistory() : void
+    - onShowSettings() : void
+  }
+
+  class ExitDialog {
+    - service_ : ParkingService&
+    - clock_ : IClock&
+    - session_id_ : uint64_t
+    + <<create>> ExitDialog(svc, clk, id)
+    + showModal(owner : void*) : bool
+    - recalculatePreview(err : bool) : bool
+    - onConfirm() : void
+  }
+
+  class HistoryWindow {
+    - service_ : ParkingService&
+    - clock_ : IClock&
+    - filtered_ : vector<HistoryRecord>
+    + <<create>> HistoryWindow(svc, clk)
+    + showModal(owner : void*) : void
+    - applyFilter(err : bool) : void
+    - onExportCsv() : void
+    - onPrintShiftReport() : void
+  }
+
+  class SettingsDialog {
+    - service_ : ParkingService&
+    + <<create>> SettingsDialog(svc)
+    + showModal(owner : void*) : bool
+    - onSave() : void
+  }
+}
+
+package "parkuchet_core (чистый C++17 без WinAPI)" as PkgCore {
+  interface IClock <<interface>> {
+    + {abstract} nowMinutes() : int64_t
+  }
+
+  interface IStorage <<interface>> {
+    + {abstract} load(out : ParkingState&, err : string&) : bool
+    + {abstract} saveAtomic(st : ParkingState, err : string&) : bool
+  }
+
+  interface ITariffCalculator <<interface>> {
+    + {abstract} calculate(entry, exit, t) : Result<FeeBreakdown>
+  }
+
+  class ParkingService {
+    - storage_ : IStorage&
+    - clock_ : IClock&
+    - calculator_ : ITariffCalculator&
+    - state_ : ParkingState
+    + <<create>> ParkingService(st, clk, calc)
+    + loadInitialState(err : string&) : bool
+    + registerEntry(plate, brand, t) : Result<Session>
+    + previewExit(id, exit) : Result<ExitPreview>
+    + completeExit(id, exit) : Result<HistoryRecord>
+    + filterActive(query : string) : vector<Session>
+    + getHistoryByRange(from, to) : vector<HistoryRecord>
+    + updateSettings(next : Settings) : Result<Settings>
+    + getShiftSummary() : ShiftSummary
+  }
+
+  class TariffCalculator {
+    + calculate(entry, exit, t) : Result<FeeBreakdown>
+  }
+
+  class Serializer <<utility>> {
+    + {static} serializeState(st : ParkingState) : string
+    + {static} deserializeState(txt, out, err) : bool
+  }
+
+  class ReportExporter <<utility>> {
+    + {static} exportCsvUtf8Bom(recs) : string
+    + {static} formatShiftReport(sum, period) : string
+  }
+
+  class ParkingState {
+    + next_id : uint64_t
+    + settings : Settings
+    + active : vector<Session>
+    + history : vector<HistoryRecord>
+  }
+
+  class Settings {
+    + capacity : int
+    + tariff : TariffSnapshot
+  }
+
+  class Session {
+    + id : uint64_t
+    + plate : string
+    + brand : string
+    + entry_min : int64_t
+    + tariff : TariffSnapshot
+  }
+
+  class HistoryRecord {
+    + id : uint64_t
+    + plate : string
+    + brand : string
+    + entry_min : int64_t
+    + exit_min : int64_t
+    + duration_min : int64_t
+    + fee_kop : int64_t
+    + tariff : TariffSnapshot
+  }
+
+  class TariffSnapshot {
+    + day_rate_kop : int64_t
+    + night_rate_kop : int64_t
+    + daily_cap_kop : int64_t
+    + grace_min : int
+  }
+}
+
+package "parkuchet_platform (WinAPI / NTFS)" as PkgPlat {
+  class SystemClock {
+    + nowMinutes() : int64_t
+  }
+
+  class FileStorage {
+    - db_path_ : wstring
+    - recovered_from_backup_ : bool
+    + <<create>> FileStorage(path : wstring)
+    + load(out : ParkingState&, err : string&) : bool
+    + saveAtomic(st : ParkingState, err : string&) : bool
+    + recoveredFromBackup() : bool
+  }
+
+  class SingleInstanceGuard {
+    - handle_ : void*
+    - is_primary_ : bool
+    + <<create>> SingleInstanceGuard(name : wstring)
+    + isPrimaryInstance() : bool
+  }
+}
+
+' Слой UI
+MainWindow ..> ExitDialog : <<use>>
+MainWindow ..> HistoryWindow : <<use>>
+MainWindow ..> SettingsDialog : <<use>>
+MainWindow --> ParkingService
+ExitDialog --> ParkingService
+HistoryWindow --> ParkingService
+SettingsDialog --> ParkingService
+HistoryWindow ..> ReportExporter : <<use>>
+
+' Агрегация интерфейсов и композиция доменных сущностей в core
+ParkingService o-- "1" IStorage
+ParkingService o-- "1" IClock
+ParkingService o-- "1" ITariffCalculator
+ParkingService "1" *-- "1" ParkingState
+ParkingState "1" *-- "1" Settings
+ParkingState "1" *-- "0..*" Session
+ParkingState "1" *-- "0..*" HistoryRecord
+Settings "1" *-- "1" TariffSnapshot
+Session "1" *-- "1" TariffSnapshot
+HistoryRecord "1" *-- "1" TariffSnapshot
+
+' Реализация интерфейсов и зависимости платформенного слоя
+TariffCalculator ..|> ITariffCalculator
+SystemClock ..|> IClock
+FileStorage ..|> IStorage
+FileStorage ..> Serializer : <<use>>
+SystemClock -[hidden]right- FileStorage
+FileStorage -[hidden]right- SingleInstanceGuard
+@enduml

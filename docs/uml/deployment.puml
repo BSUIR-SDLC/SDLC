@@ -1,0 +1,60 @@
+@startuml
+skinparam dpi 220
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam nodesep 24
+skinparam ranksep 34
+
+node "Рабочая станция оператора (ПК x64)\n<<device>>" as Workstation {
+  node "ОС Windows 10/11 (x64)\n<<execution environment>>" as WinOS {
+    folder "Каталог приложения" <<folder>> {
+      artifact "ParkUchet.exe\n(C++17, статический /MT,\n361 КБ, единый файл)" <<artifact>> as ExeArt
+    }
+
+    folder "%LOCALAPPDATA%\\ParkUchet" <<folder>> {
+      file "parkuchet.db\n(UTF-8, CRC32)" <<file>> as DbFile
+      file "parkuchet.db.tmp\n(буфер ReplaceFileW)" <<file>> as TmpFile
+      file "parkuchet.db.bak\n(резервная копия)" <<file>> as BakFile
+    }
+
+    folder "Экспорт и библиотеки ОС" <<folder>> {
+      file "parkuchet_history.csv\n(UTF-8 с BOM, ';')" <<file>> as CsvFile
+      artifact "kernel32 / user32 / gdi32\ncomctl32 / comdlg32 (.dll)" <<library>> as WinDlls
+    }
+
+    ExeArt --> DbFile : чтение / ReplaceFileW
+    ExeArt --> TmpFile : запись + FlushFileBuffers
+    TmpFile ..> BakFile : ротация .bak
+    ExeArt --> CsvFile : GetSaveFileNameW
+    ExeArt ..> WinDlls : вызовы Win32
+  }
+}
+
+together {
+  node "Локальный принтер поста\n<<device>>" as Printer {
+    artifact "Сменный отчёт\n(печатная форма)" <<artifact>> as PrintedReport
+  }
+
+  node "Среда разработки (VS 2022 / CMake)\n<<execution environment>>" as DevEnv {
+    artifact "ParkUchet.Tests.exe\n(29 автотестов, заказчику\nне поставляется)" <<artifact>> as TestArt
+  }
+}
+
+' Канал печати (сеть отсутствует, REQ-INT-004)
+WinOS -right- Printer : Win32 GDI / PrintDlgW
+Printer -[hidden]down- DevEnv
+
+' Манифестация логических компонентов в артефактах (UML 2.5)
+together {
+  component "parkuchet_ui" <<component>> as CompUi
+  component "parkuchet_core" <<component>> as CompCore
+  component "parkuchet_platform" <<component>> as CompPlat
+}
+
+Workstation -[hidden]down- CompCore
+ExeArt ..> CompUi : <<manifest>>
+ExeArt ..> CompCore : <<manifest>>
+ExeArt ..> CompPlat : <<manifest>>
+TestArt ..> CompCore : <<manifest>>
+TestArt ..> CompPlat : <<manifest>>
+@enduml

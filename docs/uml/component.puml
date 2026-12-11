@@ -1,0 +1,76 @@
+@startuml
+skinparam dpi 220
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam nodesep 46
+skinparam ranksep 38
+
+component "ParkUchet\n(wWinMain / app)" <<component>> as App
+component "ParkUchet.Tests\n(29 автотестов)" <<component>> as Tests
+
+component "parkuchet_ui" <<subsystem>> as SubUI {
+  [MainWindow] as UI_Main
+  [ExitDialog] as UI_Exit
+  [HistoryWindow] as UI_Hist
+  [SettingsDialog] as UI_Set
+  UI_Main ..> UI_Exit : <<use>>
+  UI_Main ..> UI_Hist : <<use>>
+  UI_Main ..> UI_Set : <<use>>
+}
+
+interface "IParkingFacade" as IF_Facade
+interface "IReportExport" as IF_Export
+
+component "parkuchet_core (C++17 без WinAPI)" <<subsystem>> as SubCore {
+  interface "ITariffCalculator" as IF_Tariff
+  [ParkingService] as Core_Svc
+  [TariffCalculator] as Core_Tariff
+  [Serializer & CRC32] as Core_Ser
+  [ReportExporter] as Core_Exp
+
+  IF_Tariff -down- Core_Tariff
+  Core_Svc .right.> IF_Tariff : <<use>>
+}
+
+interface "IStorage" as IF_Storage
+interface "IClock" as IF_Clock
+
+component "parkuchet_platform (WinAPI)" <<subsystem>> as SubPlat {
+  [FileStorage\n(ReplaceFileW / .bak)] as Plat_FS
+  [SystemClock\n(GetLocalTime)] as Plat_Clk
+  [SingleInstanceGuard\n(CreateMutexW)] as Plat_Mutex
+}
+
+interface "WinAPI / Common Controls v6" as OS_UI
+interface "Win32 PrintDlgW / GDI" as OS_Print
+interface "NTFS File API\n(FlushFileBuffers)" as OS_FS
+
+' Предоставляемые интерфейсы core
+IF_Facade -down- Core_Svc
+IF_Export -down- Core_Exp
+
+' Композиция корня приложения и изоляция тестов (ADR-0005)
+App ..> UI_Main : запуск GUI
+App ..> IF_Facade : композиция
+App ..> Plat_Mutex : контроль 1 копии
+Tests ..> IF_Facade : модульные тесты
+Tests ..> IF_Storage : тест 10 000 записей и .bak
+
+' Межслойные интерфейсные контракты
+UI_Main ..> IF_Facade : <<use>>
+UI_Exit ..> IF_Facade : <<use>>
+UI_Hist ..> IF_Facade : <<use>>
+UI_Set ..> IF_Facade : <<use>>
+UI_Hist ..> IF_Export : <<use>>
+
+Core_Svc ..> IF_Storage : <<use>>
+Core_Svc ..> IF_Clock : <<use>>
+IF_Storage -down- Plat_FS
+IF_Clock -down- Plat_Clk
+Plat_FS ..> Core_Ser : <<use>>
+
+' Подсистемы ОС Windows
+UI_Main ..> OS_UI
+UI_Hist ..> OS_Print
+Plat_FS ..> OS_FS
+@enduml
